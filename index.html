@@ -204,7 +204,7 @@ function renderProgresso(ix) {
     const sondaTxt = s.length ? `<span class="st ${ok === s.length ? "ok" : "mal"}"><span>${ok}/${s.length} ${ok === s.length ? "passou" : "falhou alguma"}</span></span>` : `<span class="st neu"><span>não rodadas</span></span>`;
     return `<tr>
       <td><b>${esc(j.rotulo)}</b><div class="sub">${esc(j.juiz)}</div></td>
-      <td><span class="chip">${rotuloGrupo(j.grupo)}</span> <span class="sub">par ${esc(j.par)}</span></td>
+      <td><span class="chip">${rotuloGrupo(j.grupo)}</span> <span class="sub">${j.par ? "par " + esc(j.par) : "sem par"}</span></td>
       <td><div class="barra"><i style="width:${100 * feitos / esp}%"></i></div></td>
       <td class="num">${feitos}/${esp}</td>
       <td><span class="st ${cls}"><span>${st}</span></span><div class="sub">${eta}</div></td>
@@ -315,8 +315,11 @@ function renderGrupos(ix) {
 
 function renderPares(ix) {
   const pares = {};
-  for (const j of D.juizes) (pares[j.par] ??= {})[j.grupo] = j;
+  // Juiz sem par (par null, ex.: nemotron) ganha um cartão só dele, com a mesma barra, sem diferença nem concordância.
+  for (const j of D.juizes) (pares[j.par ?? "solo:" + j.rotulo] ??= {})[j.grupo] = j;
+  const solos = [];
   const blocos = Object.entries(pares).map(([par, g]) => {
+    if (par.startsWith("solo:")) { solos.push(Object.values(g)[0]); return ""; }
     const ge = g.generico, br = g.brasileiro;
     const pg = ix.por[ge?.rotulo] || {}, pb = ix.por[br?.rotulo] || {};
     const comuns = new Set(Object.keys(pg).filter(k => k in pb).map(k => k.split("|")[0]));
@@ -336,7 +339,23 @@ function renderPares(ix) {
       <div class="leg"><span><i style="background:var(--series-1)"></i>${esc(ge?.rotulo ?? "genérico")} (genérico)</span><span><i style="background:var(--series-2)"></i>${esc(br?.rotulo ?? "brasileiro")} (brasileiro)</span></div>
       <div class="par"><div class="cab cab-crit">Critério</div><div class="cab">Taxa de aprovação</div><div class="cab" style="text-align:right">Brasileiro − genérico</div><div class="cab" style="text-align:right">Mesma decisão</div>${comuns.size ? linhas : '<div class="sub" style="grid-column:1/-1">Ainda não há questões avaliadas pelos dois juízes do par.</div>'}</div></div>`;
   }).join("");
-  $("pares").innerHTML = renderGrupos(ix) + `<h2 style="font-size:15px;margin:24px 0 4px">Pares com a mesma base (análise secundária)</h2><p class="sub" style="margin:0 0 12px">Cada par compara um modelo genérico com o brasileiro derivado da mesma base, só nas questões que os dois avaliaram.</p>` + blocos + `<p class="sub">Os IC bootstrap e o p corrigido por Holm estão em resultados/multijuiz.md (11_analisar_multijuiz.py). Juízes Qwen avaliam questões geradas por um Qwen: há viés de família.</p>`;
+  const blocoSolo = j => {
+    const pj = ix.por[j.rotulo] || {};
+    const its = new Set(Object.keys(pj).map(k => k.split("|")[0]));
+    const cor = j.grupo === "brasileiro" ? "--series-2" : "--series-1";
+    const linhas = D.criterios.map(c => {
+      const t = taxa(pj, c.id);
+      return `<div class="p-crit">${esc(c.id)}${c.nucleo ? " *" : ""}</div>
+        <div class="duas"><div class="linha-b" data-tip="${esc(j.rotulo)} · ${esc(c.id)}<br>${t.n ? pct(t.taxa) + " de " + t.n : "sem notas"}"><div class="barra"><i style="width:${(t.taxa || 0) * 100}%;background:var(${cor})"></i></div><span class="v">${pct(t.taxa)}</span></div></div>
+        <div class="num" style="text-align:right">—</div>
+        <div class="num" style="text-align:right">—</div>`;
+    }).join("");
+    return `<div class="cartao"><h2>Sem par: ${esc(j.rotulo)}</h2>
+      <p class="sub">Não há modelo ${j.grupo === "brasileiro" ? "genérico" : "brasileiro"} com a mesma base; o gráfico mostra só este juiz, nas ${its.size} questões que ele já avaliou.</p>
+      <div class="leg"><span><i style="background:var(${cor})"></i>${esc(j.rotulo)} (${rotuloGrupo(j.grupo)})</span></div>
+      <div class="par"><div class="cab cab-crit">Critério</div><div class="cab">Taxa de aprovação</div><div class="cab" style="text-align:right">Brasileiro − genérico</div><div class="cab" style="text-align:right">Mesma decisão</div>${its.size ? linhas : '<div class="sub" style="grid-column:1/-1">Ainda não há questões avaliadas por este juiz.</div>'}</div></div>`;
+  };
+  $("pares").innerHTML = renderGrupos(ix) + `<h2 style="font-size:15px;margin:24px 0 4px">Pares com a mesma base (análise secundária)</h2><p class="sub" style="margin:0 0 12px">Cada par compara um modelo genérico com o brasileiro derivado da mesma base, só nas questões que os dois avaliaram.</p>` + blocos + solos.map(blocoSolo).join("") + `<p class="sub">Os IC bootstrap e o p corrigido por Holm estão em resultados/multijuiz.md (11_analisar_multijuiz.py). Juízes Qwen avaliam questões geradas por um Qwen: há viés de família.</p>`;
 }
 
 function renderQuestoes(ix) {
