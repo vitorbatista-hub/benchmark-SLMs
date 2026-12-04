@@ -79,6 +79,44 @@ ol { margin: 4px 0 0; padding-left: 20px; }
   border-radius: 6px; font-size: 12px; max-width: 320px; display: none; z-index: 10; }
 .log { font: 12px ui-monospace, monospace; color: var(--text-secondary); white-space: pre-wrap; }
 details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+/* Tabelas largas rolam na horizontal dentro do cartão, com a 1ª coluna fixa. */
+.rolar { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.rolar th:first-child, .rolar td:first-child { position: sticky; left: 0; background: var(--surface-1); z-index: 1; }
+.questoes > div { min-width: 0; }
+nav { overflow-x: auto; scrollbar-width: none; } nav::-webkit-scrollbar { display: none; }
+nav button { white-space: nowrap; flex: none; }
+#tip { max-width: min(320px, calc(100vw - 16px)); }
+
+/* ---------- tablet ---------- */
+@media (max-width: 900px) {
+  .questoes { grid-template-columns: 1fr; }
+  .lista { max-height: 38vh; }
+}
+/* ---------- celular ---------- */
+@media (max-width: 640px) {
+  body { font-size: 13px; }
+  header { padding: 12px 12px 0; gap: 4px 12px; }
+  header h1 { font-size: 16px; }
+  nav { padding: 8px 8px 0; }
+  nav button { padding: 8px 10px; }
+  main { padding: 12px 8px 32px; }
+  .cartao { padding: 12px; border-radius: 6px; margin-bottom: 12px; }
+  th, td { padding: 5px 6px; }
+  .barra { min-width: 72px; }
+  .calor td.cel { min-width: 48px; font-size: 12px; }
+  /* Pares: o nome do critério vira uma linha própria, acima das barras. */
+  .par { grid-template-columns: 1fr auto auto; gap: 2px 8px; }
+  .par .cab-crit { display: none; }
+  .par .p-crit { grid-column: 1 / -1; font-weight: 600; margin-top: 8px; }
+  .linha-b .v { width: 36px; }
+  /* Evita o zoom automático do iOS ao focar campos com fonte < 16px. */
+  select, input[type=search] { font-size: 16px; }
+  input[type=search] { flex: 1 1 160px; min-width: 0; }
+  pre { max-height: 260px; }
+  /* Sondas: cada linha quebra em vez de alargar a tabela. */
+  td[colspan] .st { white-space: normal; align-items: flex-start; margin-bottom: 4px; }
+  td[colspan] .st::before { flex: none; margin-top: 5px; }
+}
 </style>
 <script>window.PAINEL_ESTATICO = true;</script>
 </head>
@@ -174,12 +212,12 @@ function renderProgresso(ix) {
       <td>${sondaTxt}</td></tr>`;
   }).join("");
   const sondasDet = Object.entries(D.sondas).map(([rot, s]) =>
-    `<tr><td>${esc(rot)}</td><td colspan="5">${s.map(x => `<span class="st ${x.passou ? "ok" : "mal"}" title="${esc(x.just)}"><span>${esc(x.sonda)} · ${esc(x.criterio)}: nota ${x.nota} (esperado ${esc(x.esperado)})</span></span>`).join("<br>")}</td></tr>`).join("");
+    `<tr><td>${esc(rot)}</td><td colspan="5">${s.map(x => `<span class="st ${x.passou ? "ok" : "mal"}" data-tip="${esc(esc(x.just))}"><span>${esc(x.sonda)} · ${esc(x.criterio)}: nota ${x.nota} (esperado ${esc(x.esperado)})</span></span>`).join("<br>")}</td></tr>`).join("");
   $("progresso").innerHTML = `
     <div class="cartao"><h2>Juízes</h2>
       <p class="sub">${D.esperado_por_juiz / D.criterios.length} questões × ${D.criterios.length} critérios = ${esp} avaliações por juiz. Status pelo processo em execução; a previsão usa a média das últimas 60 avaliações.</p>
       <table><thead><tr><th>Juiz</th><th>Grupo</th><th>Progresso</th><th class="num">Feitas</th><th>Status</th><th class="num">s/avaliação</th><th>Sondas de sanidade</th></tr></thead><tbody>${linhas}</tbody></table></div>
-    <div class="cartao"><h2>Sondas de sanidade</h2><p class="sub">Passe o mouse para ver a justificativa.</p>
+    <div class="cartao"><h2>Sondas de sanidade</h2><p class="sub">Passe o mouse (ou toque) para ver a justificativa.</p>
       <table><tbody>${sondasDet || '<tr><td class="sub">nenhuma ainda</td></tr>'}</tbody></table></div>
     ${D.log.length ? `<div class="cartao"><h2>Fim do log</h2><p class="sub">logs/multijuiz.log</p><div class="log">${esc(D.log.join("\n"))}</div></div>` : ""}`;
 }
@@ -288,7 +326,7 @@ function renderPares(ix) {
       for (const k of Object.keys(pg)) if (k.endsWith("|" + c.id) && k in pb) { n++; if ((pg[k] >= D.limiar) === (pb[k] >= D.limiar)) ig++; }
       const dif = tg.taxa != null && tb.taxa != null ? tb.taxa - tg.taxa : null;
       const barra = (t, cor, nome) => `<div class="linha-b" data-tip="${esc(nome)} · ${esc(c.id)}<br>${t.n ? pct(t.taxa) + " de " + t.n : "sem notas"}"><div class="barra"><i style="width:${(t.taxa || 0) * 100}%;background:var(${cor})"></i></div><span class="v">${pct(t.taxa)}</span></div>`;
-      return `<div>${esc(c.id)}${c.nucleo ? " *" : ""}</div>
+      return `<div class="p-crit">${esc(c.id)}${c.nucleo ? " *" : ""}</div>
         <div class="duas">${barra(tg, "--series-1", ge?.rotulo)}${barra(tb, "--series-2", br?.rotulo)}</div>
         <div class="num" style="text-align:right">${dif == null ? "—" : (dif > 0 ? "+" : "") + (100 * dif).toFixed(0) + " p.p."}</div>
         <div class="num" style="text-align:right">${n ? pct(ig / n) + ` <span class="sub">(${n})</span>` : "—"}</div>`;
@@ -296,7 +334,7 @@ function renderPares(ix) {
     return `<div class="cartao"><h2>Par ${esc(par)}: ${esc(ge?.rotulo ?? "?")} × ${esc(br?.rotulo ?? "?")}</h2>
       <p class="sub">Comparação só nas ${comuns.size} questões que os dois já avaliaram.</p>
       <div class="leg"><span><i style="background:var(--series-1)"></i>${esc(ge?.rotulo ?? "genérico")} (genérico)</span><span><i style="background:var(--series-2)"></i>${esc(br?.rotulo ?? "brasileiro")} (brasileiro)</span></div>
-      <div class="par"><div class="cab">Critério</div><div class="cab">Taxa de aprovação</div><div class="cab" style="text-align:right">Brasileiro − genérico</div><div class="cab" style="text-align:right">Mesma decisão</div>${comuns.size ? linhas : '<div class="sub" style="grid-column:1/-1">Ainda não há questões avaliadas pelos dois juízes do par.</div>'}</div></div>`;
+      <div class="par"><div class="cab cab-crit">Critério</div><div class="cab">Taxa de aprovação</div><div class="cab" style="text-align:right">Brasileiro − genérico</div><div class="cab" style="text-align:right">Mesma decisão</div>${comuns.size ? linhas : '<div class="sub" style="grid-column:1/-1">Ainda não há questões avaliadas pelos dois juízes do par.</div>'}</div></div>`;
   }).join("");
   $("pares").innerHTML = renderGrupos(ix) + `<h2 style="font-size:15px;margin:24px 0 4px">Pares com a mesma base (análise secundária)</h2><p class="sub" style="margin:0 0 12px">Cada par compara um modelo genérico com o brasileiro derivado da mesma base, só nas questões que os dois avaliaram.</p>` + blocos + `<p class="sub">Os IC bootstrap e o p corrigido por Holm estão em resultados/multijuiz.md (11_analisar_multijuiz.py). Juízes Qwen avaliam questões geradas por um Qwen: há viés de família.</p>`;
 }
@@ -349,7 +387,7 @@ function renderQuestoes(ix) {
       <label class="sub"><input type="checkbox" id="fDiv" ${estado.fDiv ? "checked" : ""}> só onde os juízes divergem</label>
       <span class="sub">${lista.length} de ${D.questoes.length} questões</span>
     </div>
-    <div class="questoes"><div class="cartao lista">${itens}</div><div>${det}</div></div>`;
+    <div class="questoes"><div class="cartao lista">${itens}</div><div id="detalhe">${det}</div></div>`;
   $("fAno").onchange = e => { estado.fAno = e.target.value; render(); };
   $("fBusca").oninput = e => { estado.fBusca = e.target.value; render(); const b = $("fBusca"); b.focus(); b.setSelectionRange(b.value.length, b.value.length); };
   $("fDiv").onchange = e => { estado.fDiv = e.target.checked; render(); };
@@ -370,7 +408,16 @@ function render() {
   $("cabecalho").innerHTML = `versão ${esc(D.versao)} · ${total} avaliações de ${D.juizes.length} juízes · ${D.gerado_em ? `instantâneo de ${esc(D.gerado_em)}` : `${D.rodando ? `rodando agora: <b>${esc(D.rodando)}</b>` : "nenhum juiz rodando"} · atualizado ${new Date().toLocaleTimeString("pt-BR")} (a cada 30 s)`}`;
   ({ progresso: () => renderProgresso(ix), aprovacao: () => renderAprovacao(ix), pares: () => renderPares(ix),
      questoes: () => renderQuestoes(ix), criterios: renderCriterios })[estado.aba]();
+  envolverTabelas();
 }
+// Cada tabela fica num contêiner com rolagem horizontal (telas estreitas).
+function envolverTabelas() {
+  document.querySelectorAll("main table").forEach(t => {
+    if (t.parentElement.classList.contains("rolar")) return;
+    const d = document.createElement("div"); d.className = "rolar"; t.before(d); d.append(t);
+  });
+}
+const estreito = () => matchMedia("(max-width: 900px)").matches;
 async function carregar() {
   try {
     const r = await fetch(window.PAINEL_ESTATICO ? "dados.json" : "/api/dados", { cache: "no-store" });
@@ -388,14 +435,32 @@ function irPara(aba) {
 $("abas").onclick = e => { const b = e.target.closest("button"); if (b) irPara(b.dataset.aba); };
 irPara(location.hash.slice(1) || "progresso");
 document.addEventListener("click", e => {
-  const it = e.target.closest("[data-item]"); if (it) { estado.item = it.dataset.item; estado.celula = null; render(); return; }
+  const it = e.target.closest("[data-item]");
+  if (it) {
+    estado.item = it.dataset.item; estado.celula = null; render();
+    if (estreito()) $("detalhe")?.scrollIntoView({ behavior: "smooth", block: "start" });  // lista fica acima no celular
+    return;
+  }
   const cel = e.target.closest("[data-cel]"); if (cel) { estado.celula = cel.dataset.cel; render(); }
 });
 document.addEventListener("change", e => {
   if (e.target.id === "fIncompletos") { estado.incompletos = e.target.checked; render(); }
 });
 const tip = $("tip");
+// Toque (celular/tablet): mostra a dica abaixo do elemento tocado; tocar fora ou rolar a esconde.
+document.addEventListener("pointerdown", e => {
+  if (e.pointerType === "mouse") return;
+  const t = e.target.closest("[data-tip]");
+  if (!t) { tip.style.display = "none"; return; }
+  tip.innerHTML = t.dataset.tip; tip.style.display = "block";
+  const r = t.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(r.left, innerWidth - tip.offsetWidth - 8)) + "px";
+  const abaixo = r.bottom + 6;
+  tip.style.top = (abaixo + tip.offsetHeight > innerHeight ? Math.max(8, r.top - tip.offsetHeight - 6) : abaixo) + "px";
+});
+addEventListener("scroll", () => { tip.style.display = "none"; }, { passive: true, capture: true });
 document.addEventListener("mousemove", e => {
+  if (e.sourceCapabilities?.firesTouchEvents) return;  // mousemove sintético após toque
   const t = e.target.closest("[data-tip]");
   if (!t) { tip.style.display = "none"; return; }
   tip.innerHTML = t.dataset.tip; tip.style.display = "block";
