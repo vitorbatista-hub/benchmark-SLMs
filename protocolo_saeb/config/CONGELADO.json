@@ -1,32 +1,55 @@
 {
-  "congelado_em": "2026-11-19T13:28:59",
-  "commit_git": "e2411c6e55856bd19a46b25989c09f68c9e7e8ea",
-  "arvore_git_limpa": false,
-  "python": "3.12.16",
+  "congelado_em": "2026-12-05T12:39:39",
+  "commit_git": "101aeed13c5ef4e3f17218ec6347b60785afe46a",
+  "arvore_git_limpa": true,
+  "python": "3.14.4",
   "deepeval": "4.3.4",
   "llama_cpp": null,
   "juiz": {
     "modelo": "gpt-oss:20b",
-    "ollama_show": "Model\n    architecture        gpt-oss    \n    parameters          20.9B      \n    context length      131072     \n    embedding length    2880       \n    quantization        MXFP4      \n    requires            0.30.0     \n    template source     harmony    \n\n  Capabilities\n    completion     \n    tools          \n    thinking       \n        levels     low, medium, high    \n        default    medium               \n\n  Parameters\n    temperature    1    \n\n  License\n    Apache License               \n    Version 2.0, January 2004    \n    ..."
+    "ollama_show": "Model\n    architecture        gpt-oss    \n    parameters          20.9B      \n    context length      131072     \n    embedding length    2880       \n    quantization        MXFP4      \n    requires            0.30.0     \n\n  Capabilities\n    completion     \n    tools          \n    thinking       \n        levels     low, medium, high    \n        default    medium               \n\n  Parameters\n    temperature    1    \n\n  License\n    Apache License               \n    Version 2.0, January 2004    \n    ..."
   },
   "selo_do_juiz": {
     "arquivo": "dados/avaliacao_auto/geval.jsonl",
     "linhas": 1440,
     "sha256": "763da2c40d118d00b91566966fd7785a396b070c52979255ec25f7c88c18a69a"
   },
-  "modelos": {
-    "gguf_base": {
-      "arquivo": "/Users/rafaelromanosilva/dev/benchmark-SLMs/protocolo_saeb/modelos/Qwen3-4B-Q4_K_M.gguf",
-      "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
+  "selo_multijuiz": {
+    "arquivo": "dados/avaliacao_auto/multijuiz.jsonl",
+    "sha256": "34ea1ca711df52f2bcfb1571297eb44c21ed4ffbd861d0e5931949a14d7980fe",
+    "linhas_por_juiz": {
+      "gaia-4b": 480,
+      "gemma3-4b": 480,
+      "nemotron3-nano-4b": 480,
+      "qwen3-4b": 480,
+      "qwen3.5-4b": 480,
+      "s5-nano": 480,
+      "tucano2-3.7b": 480
+    },
+    "digests": {
+      "gemma3-4b": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+      "gaia-4b": "1145d33a911c6ab510127b711af621e7c302a061ae2acbd43c58eb119b7d388b",
+      "qwen3.5-4b": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "s5-nano": "a8bddc17437f9b5e9c53672dd2b1c84c0b2196e842f849b989299a678aaadb48",
+      "qwen3-4b": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+      "tucano2-3.7b": "9ac2cce2634859de58cd3d797cac2588c52120b76b9948c0c11c98654f0f28de",
+      "nemotron3-nano-4b": "d94b6dfae26d340fd16599d8cd5301945bb42b6bd7a7c70f2078559562f60cbe"
     }
   },
+  "modelos": {},
   "arquivos": {
     "config/celulas.json": "db576ee510a14e28d2f6f86cd17f027b7a3c4f512f91c9c49d7113b2e7c4ef66",
     "config/criterios.json": "bd9e3c6addb4a9d251feaa4f1913b656ee9dff4e098f515f5a855c79ede42053",
     "config/equivalencia_habilidades.csv": "e9ddcbf7bf29411283e18df615b894e473832b04ec584b1f6e126e452e33863a",
+    "config/juizes_multijuiz.json": "1d0050adba247e99f86c643878591327f03ef93409ef951989aab10d4bf4de98",
     "config/protocolo.json": "1b1d5ed4eb368fabb69823de5a0ae7e651f9459703684a0a9f08ef33994e609b",
+    "config/selecao_80.json": "7d6e685b138137045ad81b1920d74ae34a01650dbe4bd3b27707785718d40059",
     "dados/avaliacao_auto/geval.jsonl": "763da2c40d118d00b91566966fd7785a396b070c52979255ec25f7c88c18a69a",
+    "dados/avaliacao_auto/multijuiz.jsonl": "34ea1ca711df52f2bcfb1571297eb44c21ed4ffbd861d0e5931949a14d7980fe",
+    "dados/avaliacao_auto/multijuiz_prompts.jsonl": "6f1d29436a990937e1169b4845f8f39c15b9077dfdfe8a6b9ef462cb8e7e3c2b",
+    "dados/avaliacao_auto/multijuiz_sanidade.jsonl": "250ae37e65a74338a875c704e2cbfae33a8f3f2329786a74eb1fb2235fc7a10e",
     "dados/geracoes/questoes.jsonl": "8dceaf46a469b93e1eb6d5af6f8606707b8632b109d358259888efd4a813b97d",
+    "dados/geracoes/questoes_80.jsonl": "ccbe9b929d10754eb8dc2b199b3f8eda2b08c110e86d749411a99d987bd559ff",
     "modelo/ORIGEM.md": "99027b0393686c617890a0be078652c3ec5fac72ece673b44cb7c1a1cdaf69f1",
     "modelo/cliente_llama_server.py": "8ae32277320f15255bed742514c7975998aca474007725c56b0d9582c69c1415",
     "modelo/questao.gbnf": "57df02bb3d988973a3997abefc2a822a2a346bf2efefebc9e87594d12baf1d22",
