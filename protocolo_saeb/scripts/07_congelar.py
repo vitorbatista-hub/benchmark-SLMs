@@ -40,6 +40,15 @@ def comando(*args):
     except (OSError, subprocess.TimeoutExpired):
         return None
 
+def arvore_limpa():
+    """True/False conforme o git status; None se o git falhar (comando() devolve None para saída vazia)."""
+    try:
+        r = subprocess.run(["git", "-C", str(RAIZ), "status", "--porcelain"],
+                           capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return r.stdout.strip() == "" if r.returncode == 0 else None
+
 
 def pacote(nome):
     try:
@@ -63,7 +72,7 @@ def main():
     registro = {
         "congelado_em": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "commit_git": comando("git", "-C", str(RAIZ), "rev-parse", "HEAD"),
-        "arvore_git_limpa": comando("git", "-C", str(RAIZ), "status", "--porcelain") == "",
+        "arvore_git_limpa": arvore_limpa(),
         "python": platform.python_version(), "deepeval": pacote("deepeval"),
         "llama_cpp": comando("llama-server", "--version"),
         "juiz": {"modelo": a.juiz_modelo, "ollama_show": comando("ollama", "show", a.juiz_modelo)},
