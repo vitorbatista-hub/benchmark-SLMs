@@ -1,0 +1,801 @@
+{
+  "n_questoes": 80,
+  "limiar_aprovacao": 4,
+  "referencia": "gpt-oss-20b",
+  "juizes": {
+    "gaia-4b": {
+      "juiz": "hf.co/mradermacher/Gemma-3-Gaia-PT-BR-4b-it-GGUF:Q4_K_M",
+      "grupo": "brasileiro",
+      "par": "gemma3",
+      "digest": "1145d33a911c6ab510127b711af621e7c302a061ae2acbd43c58eb119b7d388b",
+      "pares_avaliados": 480,
+      "sondas_passou": "2/4",
+      "segundos_medio": 6.2,
+      "criterios": {
+        "resolucao_correta": {
+          "n": 80,
+          "aprovacao": 0.762,
+          "ic95": [
+            65.9,
+            84.2
+          ],
+          "nota_media": 4.15,
+          "ac1_com_referencia": 0.755
+        },
+        "gabarito_coerente": {
+          "n": 80,
+          "aprovacao": 0.85,
+          "ic95": [
+            75.6,
+            91.2
+          ],
+          "nota_media": 4.46,
+          "ac1_com_referencia": 0.816
+        },
+        "resposta_unica": {
+          "n": 80,
+          "aprovacao": 0.537,
+          "ic95": [
+            42.9,
+            64.3
+          ],
+          "nota_media": 3.38,
+          "ac1_com_referencia": 0.334
+        },
+        "dados_suficientes": {
+          "n": 80,
+          "aprovacao": 0.975,
+          "ic95": [
+            91.3,
+            99.3
+          ],
+          "nota_media": 4.89,
+          "ac1_com_referencia": 0.9
+        },
+        "aderencia_ano_habilidade": {
+          "n": 80,
+          "aprovacao": 0.95,
+          "ic95": [
+            87.8,
+            98.0
+          ],
+          "nota_media": 4.84,
+          "ac1_com_referencia": 0.881
+        },
+        "intencao_uso": {
+          "n": 80,
+          "aprovacao": 0.875,
+          "ic95": [
+            78.5,
+            93.1
+          ],
+          "nota_media": 4.64,
+          "ac1_com_referencia": 0.647
+        }
+      }
+    },
+    "gemma3-4b": {
+      "juiz": "gemma3:4b",
+      "grupo": "generico",
+      "par": "gemma3",
+      "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+      "pares_avaliados": 480,
+      "sondas_passou": "3/4",
+      "segundos_medio": 7.4,
+      "criterios": {
+        "resolucao_correta": {
+          "n": 80,
+          "aprovacao": 0.588,
+          "ic95": [
+            47.8,
+            68.9
+          ],
+          "nota_media": 3.62,
+          "ac1_com_referencia": 0.725
+        },
+        "gabarito_coerente": {
+          "n": 80,
+          "aprovacao": 0.7,
+          "ic95": [
+            59.2,
+            78.9
+          ],
+          "nota_media": 4.01,
+          "ac1_com_referencia": 0.875
+        },
+        "resposta_unica": {
+          "n": 80,
+          "aprovacao": 0.438,
+          "ic95": [
+            33.4,
+            54.7
+          ],
+          "nota_media": 3.19,
+          "ac1_com_referencia": 0.409
+        },
+        "dados_suficientes": {
+          "n": 80,
+          "aprovacao": 0.75,
+          "ic95": [
+            64.5,
+            83.2
+          ],
+          "nota_media": 4.08,
+          "ac1_com_referencia": 0.698
+        },
+        "aderencia_ano_habilidade": {
+          "n": 80,
+          "aprovacao": 0.9,
+          "ic95": [
+            81.5,
+            94.8
+          ],
+          "nota_media": 4.53,
+          "ac1_com_referencia": 0.813
+        },
+        "intencao_uso": {
+          "n": 80,
+          "aprovacao": 0.75,
+          "ic95": [
+            64.5,
+            83.2
+          ],
+          "nota_media": 4.34,
+          "ac1_com_referencia": 0.784
+        }
+      }
+    },
+    "tucano2-3.7b": {
+      "juiz": "tucano2-3.7b-instruct:q4_K_M",
+      "grupo": "brasileiro",
+      "par": "qwen3",
+      "digest": "9ac2cce2634859de58cd3d797cac2588c52120b76b9948c0c11c98654f0f28de",
+      "pares_avaliados": 480,
+      "sondas_passou": "2/4",
+      "segundos_medio": 3.6,
+      "criterios": {
+        "resolucao_correta": {
+          "n": 80,
+          "aprovacao": 0.562,
+          "ic95": [
+            45.3,
+            66.6
+          ],
+          "nota_media": 3.64,
+          "ac1_com_referencia": 0.582
+        },
+        "gabarito_coerente": {
+          "n": 80,
+          "aprovacao": 0.588,
+          "ic95": [
+            47.8,
+            68.9
+          ],
+          "nota_media": 3.75,
+          "ac1_com_referencia": 0.663
+        },
+        "resposta_unica": {
+          "n": 80,
+          "aprovacao": 0.5,
+          "ic95": [
+            39.3,
+            60.7
+          ],
+          "nota_media": 3.35,
+          "ac1_com_referencia": 0.541
+        },
+        "dados_suficientes": {
+          "n": 80,
+          "aprovacao": 0.85,
+          "ic95": [
+            75.6,
+            91.2
+          ],
+          "nota_media": 4.33,
+          "ac1_com_referencia": 0.789
+        },
+        "aderencia_ano_habilidade": {
+          "n": 80,
+          "aprovacao": 0.863,
+          "ic95": [
+            77.0,
+            92.1
+          ],
+          "nota_media": 4.44,
+          "ac1_com_referencia": 0.757
+        },
+        "intencao_uso": {
+          "n": 80,
+          "aprovacao": 0.562,
+          "ic95": [
+            45.3,
+            66.6
+          ],
+          "nota_media": 3.62,
+          "ac1_com_referencia": 0.689
+        }
+      }
+    },
+    "qwen3-4b": {
+      "juiz": "qwen3:4b",
+      "grupo": "generico",
+      "par": "qwen3",
+      "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+      "pares_avaliados": 480,
+      "sondas_passou": "2/4",
+      "segundos_medio": 7.5,
+      "criterios": {
+        "resolucao_correta": {
+          "n": 80,
+          "aprovacao": 0.625,
+          "ic95": [
+            51.5,
+            72.3
+          ],
+          "nota_media": 3.85,
+          "ac1_com_referencia": 0.798
+        },
+        "gabarito_coerente": {
+          "n": 80,
+          "aprovacao": 0.725,
+          "ic95": [
+            61.9,
+            81.1
+          ],
+          "nota_media": 4.15,
+          "ac1_com_referencia": 0.918
+        },
+        "resposta_unica": {
+          "n": 80,
+          "aprovacao": 0.662,
+          "ic95": [
+            55.4,
+            75.7
+          ],
+          "nota_media": 3.81,
+          "ac1_com_referencia": 0.866
+        },
+        "dados_suficientes": {
+          "n": 80,
+          "aprovacao": 0.738,
+          "ic95": [
+            63.2,
+            82.1
+          ],
+          "nota_media": 4.16,
+          "ac1_com_referencia": 0.676
+        },
+        "aderencia_ano_habilidade": {
+          "n": 80,
+          "aprovacao": 0.812,
+          "ic95": [
+            71.3,
+            88.3
+          ],
+          "nota_media": 4.34,
+          "ac1_com_referencia": 0.745
+        },
+        "intencao_uso": {
+          "n": 80,
+          "aprovacao": 0.662,
+          "ic95": [
+            55.4,
+            75.7
+          ],
+          "nota_media": 3.94,
+          "ac1_com_referencia": 0.795
+        }
+      }
+    },
+    "s5-nano": {
+      "juiz": "hf.co/maritaca-ai/S5-nano-GGUF:Q4_K_M",
+      "grupo": "brasileiro",
+      "par": "qwen3.5",
+      "digest": "a8bddc17437f9b5e9c53672dd2b1c84c0b2196e842f849b989299a678aaadb48",
+      "pares_avaliados": 480,
+      "sondas_passou": "2/4",
+      "segundos_medio": 10.3,
+      "criterios": {
+        "resolucao_correta": {
+          "n": 80,
+          "aprovacao": 0.7,
+          "ic95": [
+            59.2,
+            78.9
+          ],
+          "nota_media": 4.04,
+          "ac1_com_referencia": 0.722
+        },
+        "gabarito_coerente": {
+          "n": 80,
+          "aprovacao": 0.713,
+          "ic95": [
+            60.5,
+            80.0
+          ],
+          "nota_media": 4.08,
+          "ac1_com_referencia": 0.938
+        },
+        "resposta_unica": {
+          "n": 80,
+          "aprovacao": 0.713,
+          "ic95": [
+            60.5,
+            80.0
+          ],
+          "nota_media": 4.03,
+          "ac1_com_referencia": 0.957
+        },
+        "dados_suficientes": {
+          "n": 80,
+          "aprovacao": 0.838,
+          "ic95": [
+            74.2,
+            90.3
+          ],
+          "nota_media": 4.42,
+          "ac1_com_referencia": 0.803
+        },
+        "aderencia_ano_habilidade": {
+          "n": 80,
+          "aprovacao": 0.75,
+          "ic95": [
+            64.5,
+            83.2
+          ],
+          "nota_media": 4.12,
+          "ac1_com_referencia": 0.712
+        },
+        "intencao_uso": {
+          "n": 80,
+          "aprovacao": 0.688,
+          "ic95": [
+            57.9,
+            77.8
+          ],
+          "nota_media": 3.91,
+          "ac1_com_referencia": 0.888
+        }
+      }
+    },
+    "qwen3.5-4b": {
+      "juiz": "qwen3.5:4b",
+      "grupo": "generico",
+      "par": "qwen3.5",
+      "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "pares_avaliados": 480,
+      "sondas_passou": "3/4",
+      "segundos_medio": 10.1,
+      "criterios": {
+        "resolucao_correta": {
+          "n": 80,
+          "aprovacao": 0.637,
+          "ic95": [
+            52.8,
+            73.4
+          ],
+          "nota_media": 3.77,
+          "ac1_com_referencia": 0.822
+        },
+        "gabarito_coerente": {
+          "n": 80,
+          "aprovacao": 0.725,
+          "ic95": [
+            61.9,
+            81.1
+          ],
+          "nota_media": 4.06,
+          "ac1_com_referencia": 0.918
+        },
+        "resposta_unica": {
+          "n": 80,
+          "aprovacao": 0.688,
+          "ic95": [
+            57.9,
+            77.8
+          ],
+          "nota_media": 3.86,
+          "ac1_com_referencia": 0.912
+        },
+        "dados_suficientes": {
+          "n": 80,
+          "aprovacao": 0.375,
+          "ic95": [
+            27.7,
+            48.5
+          ],
+          "nota_media": 2.67,
+          "ac1_com_referencia": -0.052
+        },
+        "aderencia_ano_habilidade": {
+          "n": 80,
+          "aprovacao": 0.6,
+          "ic95": [
+            49.0,
+            70.0
+          ],
+          "nota_media": 3.75,
+          "ac1_com_referencia": 0.51
+        },
+        "intencao_uso": {
+          "n": 80,
+          "aprovacao": 0.662,
+          "ic95": [
+            55.4,
+            75.7
+          ],
+          "nota_media": 3.74,
+          "ac1_com_referencia": 0.841
+        }
+      }
+    },
+    "nemotron3-nano-4b": {
+      "juiz": "nemotron-3-nano:4b",
+      "grupo": "generico",
+      "par": null,
+      "digest": "d94b6dfae26d340fd16599d8cd5301945bb42b6bd7a7c70f2078559562f60cbe",
+      "pares_avaliados": 480,
+      "sondas_passou": "2/4",
+      "segundos_medio": 6.1,
+      "criterios": {
+        "resolucao_correta": {
+          "n": 80,
+          "aprovacao": 0.775,
+          "ic95": [
+            67.2,
+            85.3
+          ],
+          "nota_media": 4.25,
+          "ac1_com_referencia": 0.859
+        },
+        "gabarito_coerente": {
+          "n": 80,
+          "aprovacao": 0.713,
+          "ic95": [
+            60.5,
+            80.0
+          ],
+          "nota_media": 4.08,
+          "ac1_com_referencia": 0.897
+        },
+        "resposta_unica": {
+          "n": 80,
+          "aprovacao": 0.613,
+          "ic95": [
+            50.3,
+            71.2
+          ],
+          "nota_media": 3.51,
+          "ac1_com_referencia": 0.679
+        },
+        "dados_suficientes": {
+          "n": 80,
+          "aprovacao": 0.637,
+          "ic95": [
+            52.8,
+            73.4
+          ],
+          "nota_media": 3.96,
+          "ac1_com_referencia": 0.569
+        },
+        "aderencia_ano_habilidade": {
+          "n": 80,
+          "aprovacao": 0.575,
+          "ic95": [
+            46.6,
+            67.7
+          ],
+          "nota_media": 3.91,
+          "ac1_com_referencia": 0.501
+        },
+        "intencao_uso": {
+          "n": 80,
+          "aprovacao": 0.775,
+          "ic95": [
+            67.2,
+            85.3
+          ],
+          "nota_media": 4.19,
+          "ac1_com_referencia": 0.661
+        }
+      }
+    },
+    "gpt-oss-20b": {
+      "juiz": "gpt-oss:20b",
+      "grupo": "referencia",
+      "par": null,
+      "digest": null,
+      "pares_avaliados": 480,
+      "sondas_passou": null,
+      "segundos_medio": null,
+      "criterios": {
+        "resolucao_correta": {
+          "n": 80,
+          "aprovacao": 0.713,
+          "ic95": [
+            60.5,
+            80.0
+          ],
+          "nota_media": 4,
+          "ac1_com_referencia": null
+        },
+        "gabarito_coerente": {
+          "n": 80,
+          "aprovacao": 0.75,
+          "ic95": [
+            64.5,
+            83.2
+          ],
+          "nota_media": 4.17,
+          "ac1_com_referencia": null
+        },
+        "resposta_unica": {
+          "n": 80,
+          "aprovacao": 0.688,
+          "ic95": [
+            57.9,
+            77.8
+          ],
+          "nota_media": 3.9,
+          "ac1_com_referencia": null
+        },
+        "dados_suficientes": {
+          "n": 80,
+          "aprovacao": 0.887,
+          "ic95": [
+            80.0,
+            94.0
+          ],
+          "nota_media": 4.62,
+          "ac1_com_referencia": null
+        },
+        "aderencia_ano_habilidade": {
+          "n": 80,
+          "aprovacao": 0.875,
+          "ic95": [
+            78.5,
+            93.1
+          ],
+          "nota_media": 4.69,
+          "ac1_com_referencia": null
+        },
+        "intencao_uso": {
+          "n": 80,
+          "aprovacao": 0.65,
+          "ic95": [
+            54.1,
+            74.5
+          ],
+          "nota_media": 3.89,
+          "ac1_com_referencia": null
+        }
+      }
+    }
+  },
+  "pares": {
+    "gemma3": {
+      "generico": "gemma3-4b",
+      "brasileiro": "gaia-4b",
+      "criterios": {
+        "resolucao_correta": {
+          "n": 80,
+          "ac1_entre_par": 0.688,
+          "dif_aprovacao_br_menos_gen": 0.175,
+          "ic95": [
+            0.1,
+            0.263
+          ],
+          "p": 0.0,
+          "p_holm": 0.0
+        },
+        "gabarito_coerente": {
+          "n": 80,
+          "ac1_entre_par": 0.77,
+          "dif_aprovacao_br_menos_gen": 0.15,
+          "ic95": [
+            0.075,
+            0.225
+          ],
+          "p": 0.0,
+          "p_holm": 0.0
+        },
+        "resposta_unica": {
+          "n": 80,
+          "ac1_entre_par": 0.101,
+          "dif_aprovacao_br_menos_gen": 0.1,
+          "ic95": [
+            -0.037,
+            0.25
+          ],
+          "p": 0.215,
+          "p_holm": 0.29
+        },
+        "dados_suficientes": {
+          "n": 80,
+          "ac1_entre_par": 0.705,
+          "dif_aprovacao_br_menos_gen": 0.225,
+          "ic95": [
+            0.138,
+            0.312
+          ],
+          "p": 0.0,
+          "p_holm": 0.0
+        },
+        "aderencia_ano_habilidade": {
+          "n": 80,
+          "ac1_entre_par": 0.913,
+          "dif_aprovacao_br_menos_gen": 0.05,
+          "ic95": [
+            0.0,
+            0.113
+          ],
+          "p": 0.145,
+          "p_holm": 0.29
+        },
+        "intencao_uso": {
+          "n": 80,
+          "ac1_entre_par": 0.748,
+          "dif_aprovacao_br_menos_gen": 0.125,
+          "ic95": [
+            0.037,
+            0.212
+          ],
+          "p": 0.006,
+          "p_holm": 0.018
+        }
+      }
+    },
+    "qwen3": {
+      "generico": "qwen3-4b",
+      "brasileiro": "tucano2-3.7b",
+      "criterios": {
+        "resolucao_correta": {
+          "n": 80,
+          "ac1_entre_par": 0.734,
+          "dif_aprovacao_br_menos_gen": -0.062,
+          "ic95": [
+            -0.15,
+            0.013
+          ],
+          "p": 0.16,
+          "p_holm": 0.32
+        },
+        "gabarito_coerente": {
+          "n": 80,
+          "ac1_entre_par": 0.704,
+          "dif_aprovacao_br_menos_gen": -0.138,
+          "ic95": [
+            -0.225,
+            -0.062
+          ],
+          "p": 0.001,
+          "p_holm": 0.005
+        },
+        "resposta_unica": {
+          "n": 80,
+          "ac1_entre_par": 0.537,
+          "dif_aprovacao_br_menos_gen": -0.163,
+          "ic95": [
+            -0.275,
+            -0.062
+          ],
+          "p": 0.0,
+          "p_holm": 0.0
+        },
+        "dados_suficientes": {
+          "n": 80,
+          "ac1_entre_par": 0.647,
+          "dif_aprovacao_br_menos_gen": 0.113,
+          "ic95": [
+            0.013,
+            0.212
+          ],
+          "p": 0.04,
+          "p_holm": 0.12
+        },
+        "aderencia_ano_habilidade": {
+          "n": 80,
+          "ac1_entre_par": 0.794,
+          "dif_aprovacao_br_menos_gen": 0.05,
+          "ic95": [
+            -0.037,
+            0.125
+          ],
+          "p": 0.316,
+          "p_holm": 0.32
+        },
+        "intencao_uso": {
+          "n": 80,
+          "ac1_entre_par": 0.714,
+          "dif_aprovacao_br_menos_gen": -0.1,
+          "ic95": [
+            -0.188,
+            -0.013
+          ],
+          "p": 0.03,
+          "p_holm": 0.12
+        }
+      }
+    },
+    "qwen3.5": {
+      "generico": "qwen3.5-4b",
+      "brasileiro": "s5-nano",
+      "criterios": {
+        "resolucao_correta": {
+          "n": 80,
+          "ac1_entre_par": 0.888,
+          "dif_aprovacao_br_menos_gen": 0.062,
+          "ic95": [
+            0.013,
+            0.125
+          ],
+          "p": 0.008,
+          "p_holm": 0.04
+        },
+        "gabarito_coerente": {
+          "n": 80,
+          "ac1_entre_par": 0.937,
+          "dif_aprovacao_br_menos_gen": -0.013,
+          "ic95": [
+            -0.05,
+            0.025
+          ],
+          "p": 0.801,
+          "p_holm": 1.0
+        },
+        "resposta_unica": {
+          "n": 80,
+          "ac1_entre_par": 0.871,
+          "dif_aprovacao_br_menos_gen": 0.025,
+          "ic95": [
+            -0.037,
+            0.087
+          ],
+          "p": 0.566,
+          "p_holm": 1.0
+        },
+        "dados_suficientes": {
+          "n": 80,
+          "ac1_entre_par": 0.115,
+          "dif_aprovacao_br_menos_gen": 0.463,
+          "ic95": [
+            0.362,
+            0.562
+          ],
+          "p": 0.0,
+          "p_holm": 0.0
+        },
+        "aderencia_ano_habilidade": {
+          "n": 80,
+          "ac1_entre_par": 0.555,
+          "dif_aprovacao_br_menos_gen": 0.15,
+          "ic95": [
+            0.05,
+            0.25
+          ],
+          "p": 0.008,
+          "p_holm": 0.04
+        },
+        "intencao_uso": {
+          "n": 80,
+          "ac1_entre_par": 0.911,
+          "dif_aprovacao_br_menos_gen": 0.025,
+          "ic95": [
+            -0.025,
+            0.075
+          ],
+          "p": 0.472,
+          "p_holm": 1.0
+        }
+      }
+    }
+  },
+  "concordancia_todos": {
+    "resolucao_correta": 0.764,
+    "gabarito_coerente": 0.815,
+    "resposta_unica": 0.468,
+    "dados_suficientes": 0.536,
+    "aderencia_ano_habilidade": 0.633,
+    "intencao_uso": 0.705
+  }
+}

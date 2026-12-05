@@ -9,8 +9,11 @@ Roda poucas chamadas ao juiz. Use antes de avaliar as 160 questões.
 """
 import argparse
 import importlib.util
+import os
 import sys
 import time
+
+os.environ["DEEPEVAL_TELEMETRY_OPT_OUT"] = "1"  # telemetria do DeepEval desligada: nada sai da máquina
 
 from deepeval.test_case import LLMTestCase
 

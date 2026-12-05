@@ -16,6 +16,8 @@ import os
 import re
 import urllib.request
 
+os.environ["DEEPEVAL_TELEMETRY_OPT_OUT"] = "1"  # telemetria do DeepEval desligada: nada sai da máquina
+
 from deepeval.metrics import GEval
 from deepeval.models import DeepEvalBaseLLM
 from deepeval.test_case import LLMTestCase, LLMTestCaseParams

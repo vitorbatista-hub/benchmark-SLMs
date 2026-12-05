@@ -3,6 +3,8 @@
 #   make servidor-gerador   (terminal 1)   ->   make gerar estrutura   ->   Ctrl+C no servidor
 #   make aritmetica contaminacao TREINO=...   (sem modelo, rodam a qualquer momento)
 #   make juiz-iniciar   ->   make juiz-testar geval   ->   make congelar (sela o juiz antes da coleta humana)
+# Etapa multijuiz (80 questões, juízes de ~4B, um modelo baixado por vez):
+#   make selecionar-80   ->   make tucano2-gguf   ->   make multijuiz   ->   make analisar-multijuiz   ->   make congelar
 SHELL := /bin/bash
 PY ?= .venv/bin/python
 GGUF ?= modelos/Qwen3-4B-Q4_K_M.gguf
@@ -14,8 +16,10 @@ ESFORCO ?= low
 PROFESSORES ?= P1 P2 P3
 TREINO ?=
 MODELO_INFO ?= Qwen3-4B-Q4_K_M + lora_4b_v7b_s44 (sha256 no model card)
+JUIZES ?=          # rótulos de config/juizes_multijuiz.json; vazio = todos
+LLAMA_CPP ?= $(HOME)/llama.cpp
 
-.PHONY: setup baixar-qwen verificar test servidor-gerador gerar estrutura aritmetica contaminacao derivar juiz-iniciar juiz-testar geval congelar amostra analisar taxonomia
+.PHONY: setup baixar-qwen verificar test servidor-gerador gerar estrutura aritmetica contaminacao derivar juiz-iniciar juiz-testar geval congelar amostra analisar taxonomia selecionar-80 tucano2-gguf multijuiz analisar-multijuiz painel painel-estatico publicar-painel
 
 setup:            ## cria .venv e instala dependências
 	./setup.sh
@@ -67,3 +71,26 @@ analisar:
 
 taxonomia:        ## causas de reprovação do juiz e dos professores (planilha de codificação)
 	cd scripts && ../$(PY) 08_taxonomia.py
+
+selecionar-80:    ## versão final de 80 questões (2º, 5º e 9º ano) a partir de config/selecao_80.json
+	cd scripts && ../$(PY) 09b_selecionar_80.py
+
+tucano2-gguf:     ## converte o Tucano 2 para GGUF Q4_K_M, confere a tokenização e cria o modelo no Ollama (~10 GB de pico)
+	cd scripts && LLAMA_CPP=$(LLAMA_CPP) ./10a_converter_tucano2.sh
+
+multijuiz:        ## G-Eval das 80 questões com os juízes de ~4B, um por vez (retoma; JUIZES="rótulo ..." para escolher)
+	mkdir -p logs && cd scripts && nohup systemd-inhibit --what=sleep --why="rodada multijuiz" \
+	  ./10_rodar_juizes.sh $(JUIZES) >> ../logs/multijuiz.log 2>&1 &
+	@echo "rodando em segundo plano; acompanhe com: tail -f logs/multijuiz.log  (ou make painel)"
+
+analisar-multijuiz: ## relatório em resultados/multijuiz.{md,json} e tabelas de juízes e sondas do PROTOCOLO.md §10
+	cd scripts && ../$(PY) 11_analisar_multijuiz.py && ../$(PY) 11b_tabelas_protocolo.py
+
+painel:           ## painel web local da rodada multijuiz em http://127.0.0.1:8765 (só leitura, nada sai da máquina)
+	cd scripts && ../$(PY) 12_painel.py
+
+painel-estatico:  ## instantâneo estático do painel em painel_publico/ (index.html + dados.json, com questões e justificativas)
+	cd scripts && ../$(PY) 12b_exportar_painel.py
+
+publicar-painel: painel-estatico ## publica o instantâneo no GitHub Pages (branch gh-pages; PÚBLICO)
+	scripts/12c_publicar_painel.sh

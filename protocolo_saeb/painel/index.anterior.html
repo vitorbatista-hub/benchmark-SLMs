@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel multijuiz · G-Eval SAEB</title>
+<!-- Painel local: nenhum recurso externo. Os dados vêm de /api/dados (12_painel.py, só 127.0.0.1). -->
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4; --surface-1: #ffffff; --surface-2: #efefef; --borda: #dddddd;
+  --text-primary: #191919; --text-secondary: #666666;
+  --series-1: #257de0; /* genérico */
+  --series-2: #f47230; /* brasileiro */
+  --series-ref: #8a8a8a;
+  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+  --seq-0: #f3f8fe; --seq-1: #cce3fd; --seq-2: #9dc8f7; --seq-3: #6aabf1; --seq-4: #338ced; --seq-5: #2370cd; --seq-6: #0f4a96;
+  --seqt-0: #191919; --seqt-1: #191919; --seqt-2: #191919; --seqt-3: #191919; --seqt-4: #ffffff; --seqt-5: #ffffff; --seqt-6: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-0: #111111; --surface-1: #191919; --surface-2: #262626; --borda: #383838;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --series-1: #338ced; --series-2: #e76624; --series-ref: #8a8a8a;
+    --seq-0: #1d2633; --seq-1: #0e3d7e; --seq-2: #0f4a96; --seq-3: #1757ac; --seq-4: #2370cd; --seq-5: #338ced; --seq-6: #84b9f3;
+    --seqt-0: #efefef; --seqt-1: #efefef; --seqt-2: #efefef; --seqt-3: #efefef; --seqt-4: #ffffff; --seqt-5: #111111; --seqt-6: #111111;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh; }
+header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; padding: 16px 24px 0; }
+header h1 { font-size: 18px; margin: 0; }
+.sub { color: var(--text-secondary); font-size: 13px; }
+nav { display: flex; gap: 4px; padding: 12px 24px 0; border-bottom: 1px solid var(--borda); }
+nav button { background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 12px; font: inherit;
+  color: var(--text-secondary); cursor: pointer; }
+nav button.ativo { color: var(--text-primary); border-bottom-color: var(--series-1); font-weight: 600; }
+main { padding: 20px 24px 48px; max-width: 1400px; }
+section { display: none; } section.ativo { display: block; }
+.cartao { background: var(--surface-1); border: 1px solid var(--borda); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+.cartao h2 { font-size: 15px; margin: 0 0 4px; } .cartao > p.sub { margin: 0 0 12px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--borda); vertical-align: middle; }
+th { font-weight: 600; color: var(--text-secondary); font-size: 12px; }
+td.num, th.num { text-align: right; }
+.barra { position: relative; height: 10px; background: var(--surface-2); border-radius: 4px; overflow: hidden; min-width: 160px; }
+.barra > i { position: absolute; inset: 0 auto 0 0; background: var(--series-1); border-radius: 0 4px 4px 0; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; border: 1px solid var(--borda); white-space: nowrap; }
+.st { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; }
+.st::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.st.ok { color: var(--good); } .st.av { color: var(--warning); } .st.mal { color: var(--critical); } .st.neu { color: var(--text-secondary); }
+.st span { color: var(--text-primary); }
+.leg { display: flex; gap: 16px; font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; flex-wrap: wrap; }
+.leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.calor td.cel { text-align: center; font-weight: 600; border: 2px solid var(--surface-1); border-radius: 4px; cursor: default; min-width: 72px; }
+.calor td.vazio { color: var(--text-secondary); font-weight: 400; }
+.par { display: grid; grid-template-columns: 200px 1fr 90px 110px; gap: 4px 12px; align-items: center; }
+.par .cab { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+.duas { display: flex; flex-direction: column; gap: 2px; }
+.linha-b { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.linha-b .barra { flex: 1; height: 8px; }
+.linha-b .v { width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+.questoes { display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
+.lista { max-height: 75vh; overflow: auto; padding: 0; }
+.lista div.it { padding: 8px 12px; border-bottom: 1px solid var(--borda); cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+.lista div.it:hover { background: var(--surface-2); } .lista div.it.sel { background: var(--surface-2); box-shadow: inset 3px 0 var(--series-1); }
+.filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+select, input[type=search] { font: inherit; padding: 4px 8px; border: 1px solid var(--borda); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+.alt { padding: 4px 8px; border-radius: 6px; } .alt.gab { background: var(--surface-2); font-weight: 600; }
+.mat td.n { text-align: center; cursor: pointer; font-weight: 600; border: 2px solid var(--surface-1); border-radius: 4px; }
+.mat td.n.sel { outline: 2px solid var(--text-primary); }
+.just { white-space: pre-wrap; background: var(--surface-2); border-radius: 6px; padding: 10px 12px; margin-top: 8px; }
+pre { white-space: pre-wrap; background: var(--surface-2); padding: 10px; border-radius: 6px; font-size: 12px; max-height: 360px; overflow: auto; }
+ol { margin: 4px 0 0; padding-left: 20px; }
+#tip { position: fixed; pointer-events: none; background: var(--text-primary); color: var(--surface-1); padding: 6px 8px;
+  border-radius: 6px; font-size: 12px; max-width: 320px; display: none; z-index: 10; }
+.log { font: 12px ui-monospace, monospace; color: var(--text-secondary); white-space: pre-wrap; }
+details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <header>
+    <h1>Painel multijuiz · G-Eval das 80 questões</h1>
+    <span class="sub" id="cabecalho">carregando…</span>
+  </header>
+  <nav id="abas">
+    <button data-aba="progresso" class="ativo">Progresso</button>
+    <button data-aba="aprovacao">Aprovação por critério</button>
+    <button data-aba="pares">Genérico × brasileiro</button>
+    <button data-aba="questoes">Questões e justificativas</button>
+    <button data-aba="criterios">Critérios e prompts</button>
+  </nav>
+  <main>
+    <section id="progresso" class="ativo"></section>
+    <section id="aprovacao"></section>
+    <section id="pares"></section>
+    <section id="questoes"></section>
+    <section id="criterios"></section>
+  </main>
+  <div id="tip"></div>
+</div>
+<script>
+"use strict";
+let D = null;
+const estado = { aba: "progresso", item: null, celula: null, fAno: "", fBusca: "", fDiv: false };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pct = x => x == null ? "—" : (100 * x).toFixed(0) + "%";
+const $ = id => document.getElementById(id);
+
+// ---------- dados derivados ----------
+function indices() {
+  const por = {};               // rotulo -> {item|crit: nota}
+  const just = {};              // rotulo|item|crit -> linha
+  for (const n of D.notas) {
+    (por[n.rotulo] ??= {})[n.item_id + "|" + n.criterio] = n.nota;
+    just[n.rotulo + "|" + n.item_id + "|" + n.criterio] = n;
+  }
+  return { por, just };
+}
+function ordemJuizes() {
+  const js = D.juizes.slice();
+  return [...js, { ...D.referencia }];
+}
+function taxa(notas, crit, filtroItens) {
+  let ap = 0, n = 0;
+  for (const [k, v] of Object.entries(notas || {})) {
+    const [item, c] = k.split("|");
+    if (crit && c !== crit) continue;
+    if (filtroItens && !filtroItens.has(item)) continue;
+    n++; if (v >= D.limiar) ap++;
+  }
+  return { taxa: n ? ap / n : null, n };
+}
+function corSeq(x) {
+  if (x == null) return ["transparent", "var(--text-secondary)"];
+  const i = Math.min(6, Math.floor(x * 7));
+  return [`var(--seq-${i})`, `var(--seqt-${i})`];
+}
+function rotuloGrupo(g) { return g === "generico" ? "genérico" : g === "brasileiro" ? "brasileiro" : "referência"; }
+
+// ---------- abas ----------
+function renderProgresso(ix) {
+  const esp = D.esperado_por_juiz;
+  const linhas = D.juizes.map(j => {
+    const feitos = Object.keys(ix.por[j.rotulo] || {}).length;
+    const s = D.sondas[j.rotulo] || [];
+    const ok = s.filter(x => x.passou).length;
+    let st, cls;
+    if (D.rodando === j.rotulo) { st = "rodando"; cls = "av"; }
+    else if (feitos >= esp) { st = "completo"; cls = "ok"; }
+    else if (feitos > 0) { st = "parcial (parado)"; cls = "mal"; }
+    else { st = "na fila / pendente"; cls = "neu"; }
+    const segs = D.notas.filter(n => n.rotulo === j.rotulo && n.seg != null).map(n => n.seg);
+    const ult = segs.slice(-60);
+    const media = ult.length ? ult.reduce((a, b) => a + b, 0) / ult.length : null;
+    let eta = "";
+    if (D.rodando === j.rotulo && media) {
+      const fim = new Date(Date.now() + (esp - feitos) * media * 1000);
+      eta = `termina ~${fim.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+    }
+    const sondaTxt = s.length ? `<span class="st ${ok === s.length ? "ok" : "mal"}"><span>${ok}/${s.length} ${ok === s.length ? "passou" : "falhou alguma"}</span></span>` : `<span class="st neu"><span>não rodadas</span></span>`;
+    return `<tr>
+      <td><b>${esc(j.rotulo)}</b><div class="sub">${esc(j.juiz)}</div></td>
+      <td><span class="chip">${rotuloGrupo(j.grupo)}</span> <span class="sub">par ${esc(j.par)}</span></td>
+      <td><div class="barra"><i style="width:${100 * feitos / esp}%"></i></div></td>
+      <td class="num">${feitos}/${esp}</td>
+      <td><span class="st ${cls}"><span>${st}</span></span><div class="sub">${eta}</div></td>
+      <td class="num">${media ? media.toFixed(1) + " s" : "—"}</td>
+      <td>${sondaTxt}</td></tr>`;
+  }).join("");
+  const sondasDet = Object.entries(D.sondas).map(([rot, s]) =>
+    `<tr><td>${esc(rot)}</td><td colspan="5">${s.map(x => `<span class="st ${x.passou ? "ok" : "mal"}" title="${esc(x.just)}"><span>${esc(x.sonda)} · ${esc(x.criterio)}: nota ${x.nota} (esperado ${esc(x.esperado)})</span></span>`).join("<br>")}</td></tr>`).join("");
+  $("progresso").innerHTML = `
+    <div class="cartao"><h2>Juízes</h2>
+      <p class="sub">${D.esperado_por_juiz / D.criterios.length} questões × ${D.criterios.length} critérios = ${esp} avaliações por juiz. Status pelo processo em execução; a previsão usa a média das últimas 60 avaliações.</p>
+      <table><thead><tr><th>Juiz</th><th>Grupo</th><th>Progresso</th><th class="num">Feitas</th><th>Status</th><th class="num">s/avaliação</th><th>Sondas de sanidade</th></tr></thead><tbody>${linhas}</tbody></table></div>
+    <div class="cartao"><h2>Sondas de sanidade</h2><p class="sub">Passe o mouse para ver a justificativa.</p>
+      <table><tbody>${sondasDet || '<tr><td class="sub">nenhuma ainda</td></tr>'}</tbody></table></div>
+    <div class="cartao"><h2>Fim do log</h2><p class="sub">logs/multijuiz.log</p><div class="log">${esc(D.log.join("\n"))}</div></div>`;
+}
+
+function renderAprovacao(ix) {
+  const js = ordemJuizes().filter(j => ix.por[j.rotulo]);
+  const cab = D.criterios.map(c => `<th class="num">${esc(c.id)}${c.nucleo ? " *" : ""}</th>`).join("");
+  const linhas = js.map(j => {
+    const cel = D.criterios.map(c => {
+      const t = taxa(ix.por[j.rotulo], c.id);
+      const [bg, fg] = corSeq(t.taxa);
+      return `<td class="cel ${t.n ? "" : "vazio"}" style="background:${bg};color:${fg}" data-tip="${esc(j.rotulo)} · ${esc(c.id)}<br>${t.n ? `${pct(t.taxa)} aprovadas (nota ≥ ${D.limiar}) de ${t.n}` : "sem notas"}">${t.n ? pct(t.taxa) : "—"}</td>`;
+    }).join("");
+    const g = taxa(ix.por[j.rotulo]);
+    return `<tr><td><b>${esc(j.rotulo)}</b> <span class="sub">${rotuloGrupo(j.grupo)}</span></td>${cel}<td class="num">${pct(g.taxa)}</td><td class="num">${g.n}</td></tr>`;
+  }).join("");
+  // concordância com a referência
+  const ref = ix.por[D.referencia.rotulo] || {};
+  const conc = D.juizes.filter(j => ix.por[j.rotulo]).map(j => {
+    const cel = D.criterios.map(c => {
+      let ig = 0, n = 0;
+      for (const [k, v] of Object.entries(ix.por[j.rotulo])) {
+        if (!k.endsWith("|" + c.id) || ref[k] == null) continue;
+        n++; if ((v >= D.limiar) === (ref[k] >= D.limiar)) ig++;
+      }
+      const x = n ? ig / n : null; const [bg, fg] = corSeq(x);
+      return `<td class="cel ${n ? "" : "vazio"}" style="background:${bg};color:${fg}" data-tip="${esc(j.rotulo)} × referência · ${esc(c.id)}<br>${n ? `mesma decisão em ${ig} de ${n}` : "sem pares"}">${n ? pct(x) : "—"}</td>`;
+    }).join("");
+    return `<tr><td><b>${esc(j.rotulo)}</b></td>${cel}</tr>`;
+  }).join("");
+  $("aprovacao").innerHTML = `
+    <div class="cartao calor"><h2>Taxa de aprovação por critério</h2>
+      <p class="sub">Aprovado = nota ≥ ${D.limiar} (escala 1–5). * = critério do desfecho núcleo. Referência: ${esc(D.referencia.juiz)}, mesma versão (${esc(D.versao)}). Juízes parciais usam só as questões já avaliadas.</p>
+      <table><thead><tr><th>Juiz</th>${cab}<th class="num">geral</th><th class="num">n</th></tr></thead><tbody>${linhas}</tbody></table></div>
+    <div class="cartao calor"><h2>Concordância com a referência (aprovado × reprovado)</h2>
+      <p class="sub">Proporção de questões em que o juiz tomou a mesma decisão que ${esc(D.referencia.juiz)}. Concordância bruta; o AC1 de Gwet está em resultados/multijuiz.md.</p>
+      <table><thead><tr><th>Juiz</th>${cab}</tr></thead><tbody>${conc || '<tr><td class="sub">sem dados</td></tr>'}</tbody></table></div>`;
+}
+
+// Genéricos × brasileiros, somando os pares. Cada par entra só com as (questão, critério) que os seus dois juízes
+// já avaliaram: assim um par incompleto não desequilibra os grupos e a comparação continua pareada.
+function renderGrupos(ix, pares) {
+  const completos = Object.entries(pares).filter(([, g]) => g.generico && g.brasileiro
+    && ix.por[g.generico.rotulo] && ix.por[g.brasileiro.rotulo]);
+  const agregar = crit => {
+    let apG = 0, apB = 0, n = 0, mais = 0, menos = 0, igual = 0, usados = 0;
+    const porPar = [];
+    for (const [par, g] of completos) {
+      const pg = ix.por[g.generico.rotulo], pb = ix.por[g.brasileiro.rotulo];
+      let ag = 0, ab = 0, m = 0;
+      for (const [k, v] of Object.entries(pg)) {
+        if ((crit && !k.endsWith("|" + crit)) || pb[k] == null) continue;
+        m++; if (v >= D.limiar) ag++; if (pb[k] >= D.limiar) ab++;
+      }
+      if (!m) continue;
+      usados++; apG += ag; apB += ab; n += m;
+      const d = (ab - ag) / m;
+      if (d > 0) mais++; else if (d < 0) menos++; else igual++;
+      porPar.push(`${esc(par)}: ${(d > 0 ? "+" : "") + (100 * d).toFixed(0)} p.p. (${m})`);
+    }
+    return { tg: n ? apG / n : null, tb: n ? apB / n : null, dif: n ? (apB - apG) / n : null, n, mais, menos, igual, usados, porPar };
+  };
+  const barra = (t, n, cor, nome, crit) => `<div class="linha-b" data-tip="${esc(nome)} · ${esc(crit)}<br>${n ? pct(t) + " de " + n : "sem notas"}"><div class="barra"><i style="width:${(t || 0) * 100}%;background:var(${cor})"></i></div><span class="v">${pct(t)}</span></div>`;
+  const linha = (nome, crit, nucleo) => {
+    const a = agregar(crit);
+    const dif = a.dif;
+    const dir = a.usados ? `${a.mais}↑ ${a.menos}↓${a.igual ? ` ${a.igual}=` : ""} <span class="sub">de ${a.usados}</span>` : "—";
+    return `<div>${esc(nome)}${nucleo ? " *" : ""}</div>
+      <div class="duas">${barra(a.tg, a.n, "--series-1", "genéricos", nome)}${barra(a.tb, a.n, "--series-2", "brasileiros", nome)}</div>
+      <div class="num" style="text-align:right">${dif == null ? "—" : (dif > 0 ? "+" : "") + (100 * dif).toFixed(0) + " p.p."}</div>
+      <div class="num" style="text-align:right" data-tip="${a.porPar.length ? "Brasileiro − genérico em cada par (n):<br>" + a.porPar.join("<br>") : "sem pares completos"}">${dir}</div>`;
+  };
+  const linhas = D.criterios.map(c => linha(c.id, c.id, c.nucleo)).join("") + linha("geral (todos os critérios)", null, false);
+  const nomes = completos.map(([par, g]) => `${esc(g.generico.rotulo)} × ${esc(g.brasileiro.rotulo)}`).join(", ");
+  return `<div class="cartao"><h2>Grupos: genéricos × brasileiros</h2>
+    <p class="sub">Soma dos pares que já têm notas dos dois juízes (${completos.length ? nomes : "nenhum ainda"}). Em cada par entram só as questões que os dois avaliaram. A última coluna conta em quantos pares o brasileiro aprovou mais (↑) ou menos (↓) que o genérico; passe o mouse para ver cada par.</p>
+    <div class="leg"><span><i style="background:var(--series-1)"></i>genéricos</span><span><i style="background:var(--series-2)"></i>brasileiros</span></div>
+    <div class="par"><div class="cab">Critério</div><div class="cab">Taxa de aprovação</div><div class="cab" style="text-align:right">Brasileiros − genéricos</div><div class="cab" style="text-align:right">Direção nos pares</div>${completos.length ? linhas : '<div class="sub" style="grid-column:1/-1">Ainda não há par com os dois juízes avaliados.</div>'}</div></div>`;
+}
+
+function renderPares(ix) {
+  const pares = {};
+  for (const j of D.juizes) (pares[j.par] ??= {})[j.grupo] = j;
+  const blocos = Object.entries(pares).map(([par, g]) => {
+    const ge = g.generico, br = g.brasileiro;
+    const pg = ix.por[ge?.rotulo] || {}, pb = ix.por[br?.rotulo] || {};
+    const comuns = new Set(Object.keys(pg).filter(k => k in pb).map(k => k.split("|")[0]));
+    const linhas = D.criterios.map(c => {
+      const tg = taxa(pg, c.id, comuns), tb = taxa(pb, c.id, comuns);
+      let ig = 0, n = 0;
+      for (const k of Object.keys(pg)) if (k.endsWith("|" + c.id) && k in pb) { n++; if ((pg[k] >= D.limiar) === (pb[k] >= D.limiar)) ig++; }
+      const dif = tg.taxa != null && tb.taxa != null ? tb.taxa - tg.taxa : null;
+      const barra = (t, cor, nome) => `<div class="linha-b" data-tip="${esc(nome)} · ${esc(c.id)}<br>${t.n ? pct(t.taxa) + " de " + t.n : "sem notas"}"><div class="barra"><i style="width:${(t.taxa || 0) * 100}%;background:var(${cor})"></i></div><span class="v">${pct(t.taxa)}</span></div>`;
+      return `<div>${esc(c.id)}${c.nucleo ? " *" : ""}</div>
+        <div class="duas">${barra(tg, "--series-1", ge?.rotulo)}${barra(tb, "--series-2", br?.rotulo)}</div>
+        <div class="num" style="text-align:right">${dif == null ? "—" : (dif > 0 ? "+" : "") + (100 * dif).toFixed(0) + " p.p."}</div>
+        <div class="num" style="text-align:right">${n ? pct(ig / n) + ` <span class="sub">(${n})</span>` : "—"}</div>`;
+    }).join("");
+    return `<div class="cartao"><h2>Par ${esc(par)}: ${esc(ge?.rotulo ?? "?")} × ${esc(br?.rotulo ?? "?")}</h2>
+      <p class="sub">Comparação só nas ${comuns.size} questões que os dois já avaliaram.</p>
+      <div class="leg"><span><i style="background:var(--series-1)"></i>${esc(ge?.rotulo ?? "genérico")} (genérico)</span><span><i style="background:var(--series-2)"></i>${esc(br?.rotulo ?? "brasileiro")} (brasileiro)</span></div>
+      <div class="par"><div class="cab">Critério</div><div class="cab">Taxa de aprovação</div><div class="cab" style="text-align:right">Brasileiro − genérico</div><div class="cab" style="text-align:right">Mesma decisão</div>${comuns.size ? linhas : '<div class="sub" style="grid-column:1/-1">Ainda não há questões avaliadas pelos dois juízes do par.</div>'}</div></div>`;
+  }).join("");
+  $("pares").innerHTML = renderGrupos(ix, pares) + blocos + `<p class="sub">Os IC bootstrap e o p corrigido por Holm estão em resultados/multijuiz.md (11_analisar_multijuiz.py). Juízes Qwen avaliam questões geradas por um Qwen: há viés de família.</p>`;
+}
+
+function renderQuestoes(ix) {
+  const js = ordemJuizes().filter(j => ix.por[j.rotulo]);
+  const diverge = id => D.criterios.some(c => {
+    const vs = js.map(j => ix.por[j.rotulo][id + "|" + c.id]).filter(v => v != null).map(v => v >= D.limiar);
+    return vs.length > 1 && vs.some(v => v !== vs[0]);
+  });
+  const anos = [...new Set(D.questoes.map(q => q.ano))];
+  const lista = D.questoes.filter(q => (!estado.fAno || q.ano === estado.fAno)
+    && (!estado.fBusca || (q.id + " " + q.enunciado).toLowerCase().includes(estado.fBusca.toLowerCase()))
+    && (!estado.fDiv || diverge(q.id)));
+  if (!estado.item || !D.questoes.some(q => q.id === estado.item)) estado.item = lista[0]?.id ?? null;
+  const itens = lista.map(q => {
+    const nAval = js.filter(j => j.grupo !== "referencia" && D.criterios.some(c => ix.por[j.rotulo][q.id + "|" + c.id] != null)).length;
+    return `<div class="it ${q.id === estado.item ? "sel" : ""}" data-item="${esc(q.id)}"><span><b>${esc(q.id)}</b><br><span class="sub">${esc(q.ano)} · ${esc(q.codigo || q.habilidade)}</span></span><span class="sub">${nAval ? `${nAval} juiz${nAval === 1 ? "" : "es"}` : "sem notas"}${diverge(q.id) ? "<br>divergem" : ""}</span></div>`;
+  }).join("");
+  const q = D.questoes.find(x => x.id === estado.item);
+  let det = '<p class="sub">Nenhuma questão no filtro.</p>';
+  if (q) {
+    const alts = Object.entries(q.alternativas || {}).map(([l, t]) => `<div class="alt ${l === q.resposta_correta ? "gab" : ""}">${esc(l)}) ${esc(t)}${l === q.resposta_correta ? " ✓ gabarito" : ""}</div>`).join("");
+    const cab = D.criterios.map(c => `<th class="num" style="text-align:center">${esc(c.id)}</th>`).join("");
+    const mat = js.map(j => `<tr><td><b>${esc(j.rotulo)}</b> <span class="sub">${rotuloGrupo(j.grupo)}</span></td>${D.criterios.map(c => {
+      const v = ix.por[j.rotulo][q.id + "|" + c.id];
+      const chave = j.rotulo + "|" + q.id + "|" + c.id;
+      if (v == null) return `<td class="n sub" style="font-weight:400">—</td>`;
+      const ok = v >= D.limiar;
+      return `<td class="n ${estado.celula === chave ? "sel" : ""}" data-cel="${esc(chave)}" style="background:${ok ? "var(--surface-2)" : "transparent"}" data-tip="${esc(j.rotulo)} · ${esc(c.id)}<br>nota ${v} — ${ok ? "aprovado" : "reprovado"}<br>clique para ver a justificativa"><span class="st ${ok ? "ok" : "mal"}"><span>${v}</span></span></td>`;
+    }).join("")}</tr>`).join("");
+    let just = '<p class="sub">Clique numa nota para ver a justificativa do juiz.</p>';
+    if (estado.celula && estado.celula.split("|")[1] === q.id && ix.just[estado.celula]) {
+      const r = ix.just[estado.celula];
+      const pr = D.prompts[estado.celula] || [];
+      just = `<div><b>${esc(r.rotulo)} · ${esc(r.criterio)}</b> — nota ${r.nota} (score ${r.score ?? "—"}/10)${r.seg != null ? `, ${r.seg} s` : ""}, versão ${esc(r.versao)}</div><div class="just">${esc(r.just)}</div>
+        ${pr.length ? pr.map(p => `<details><summary>Prompt e resposta bruta</summary><pre>${esc(JSON.stringify(p, null, 2))}</pre></details>`).join("") : `<p class="sub">${D.tem_prompts ? "Sem prompt registrado para esta avaliação." : "O prompt completo ainda não é registrado (multijuiz_prompts.jsonl não existe)."}</p>`}`;
+    }
+    det = `<div class="cartao"><h2>${esc(q.id)} <span class="sub">${esc(q.ano)} · ${esc(q.codigo)} · ${esc(q.habilidade)} · ${esc(q.dificuldade)}</span></h2>
+      <p class="sub">${esc(q.descricao)}</p>
+      <p>${esc(q.enunciado)}</p>${alts}
+      <details style="margin-top:8px"><summary>Resolução</summary><p>${esc(q.resolucao_passo_a_passo)}</p></details></div>
+      <div class="cartao mat"><h2>Notas (1–5) por juiz e critério</h2><p class="sub">Verde = aprovado (≥ ${D.limiar}), vermelho = reprovado.</p>
+      <table><thead><tr><th>Juiz</th>${cab}</tr></thead><tbody>${mat}</tbody></table>${just}</div>`;
+  }
+  $("questoes").innerHTML = `
+    <div class="filtros">
+      <select id="fAno"><option value="">todos os anos</option>${anos.map(a => `<option ${a === estado.fAno ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>
+      <input type="search" id="fBusca" placeholder="buscar id ou texto" value="${esc(estado.fBusca)}">
+      <label class="sub"><input type="checkbox" id="fDiv" ${estado.fDiv ? "checked" : ""}> só onde os juízes divergem</label>
+      <span class="sub">${lista.length} de ${D.questoes.length} questões</span>
+    </div>
+    <div class="questoes"><div class="cartao lista">${itens}</div><div>${det}</div></div>`;
+  $("fAno").onchange = e => { estado.fAno = e.target.value; render(); };
+  $("fBusca").oninput = e => { estado.fBusca = e.target.value; render(); const b = $("fBusca"); b.focus(); b.setSelectionRange(b.value.length, b.value.length); };
+  $("fDiv").onchange = e => { estado.fDiv = e.target.checked; render(); };
+}
+
+function renderCriterios() {
+  $("criterios").innerHTML = D.criterios.map(c => `<div class="cartao"><h2>${esc(c.id)}${c.nucleo ? ' <span class="chip">núcleo</span>' : ""}</h2>
+    <p class="sub">Professor: ${esc(c.pergunta_professor)}</p>
+    <p><b>Critério (G-Eval):</b> ${esc(c.criterio_geval)}</p>
+    <b>Passos de avaliação</b><ol>${c.passos.map(p => `<li>${esc(p)}</li>`).join("")}</ol></div>`).join("") +
+    `<p class="sub">Fonte: config/criterios.json. O restante do prompt é o template do G-Eval do DeepEval (em inglês). ${D.tem_prompts ? "Os prompts completos de cada chamada aparecem na aba Questões." : "O registro do prompt completo e da resposta bruta de cada chamada ainda não existe."}</p>`;
+}
+
+// ---------- ciclo ----------
+function render() {
+  const ix = indices();
+  const total = D.juizes.reduce((s, j) => s + Object.keys(ix.por[j.rotulo] || {}).length, 0);
+  $("cabecalho").innerHTML = `versão ${esc(D.versao)} · ${total} avaliações de ${D.juizes.length} juízes · ${D.rodando ? `rodando agora: <b>${esc(D.rodando)}</b>` : "nenhum juiz rodando"} · atualizado ${new Date().toLocaleTimeString("pt-BR")} (a cada 30 s)`;
+  ({ progresso: () => renderProgresso(ix), aprovacao: () => renderAprovacao(ix), pares: () => renderPares(ix),
+     questoes: () => renderQuestoes(ix), criterios: renderCriterios })[estado.aba]();
+}
+async function carregar() {
+  try {
+    const r = await fetch("/api/dados", { cache: "no-store" });
+    D = await r.json();
+    render();
+  } catch (e) { $("cabecalho").textContent = "sem conexão com 12_painel.py: " + e; }
+}
+function irPara(aba) {
+  const b = document.querySelector(`nav button[data-aba="${aba}"]`); if (!b) return;
+  estado.aba = aba; history.replaceState(null, "", "#" + aba);
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("ativo", x === b));
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("ativo", s.id === estado.aba));
+  if (D) render();
+}
+$("abas").onclick = e => { const b = e.target.closest("button"); if (b) irPara(b.dataset.aba); };
+irPara(location.hash.slice(1) || "progresso");
+document.addEventListener("click", e => {
+  const it = e.target.closest("[data-item]"); if (it) { estado.item = it.dataset.item; estado.celula = null; render(); return; }
+  const cel = e.target.closest("[data-cel]"); if (cel) { estado.celula = cel.dataset.cel; render(); }
+});
+const tip = $("tip");
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest("[data-tip]");
+  if (!t) { tip.style.display = "none"; return; }
+  tip.innerHTML = t.dataset.tip; tip.style.display = "block";
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
+  tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px";
+});
+carregar();
+setInterval(() => { if (!document.hidden && document.activeElement?.id !== "fBusca") carregar(); }, 30000);
+</script>
+</body>
+</html>

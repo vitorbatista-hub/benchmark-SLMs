@@ -1,7 +1,9 @@
 import importlib.util
+import os
 import sys
 from pathlib import Path
 
+os.environ["DEEPEVAL_TELEMETRY_OPT_OUT"] = "1"
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 

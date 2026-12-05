@@ -217,3 +217,102 @@ do Python, do `deepeval` e do llama.cpp; commit do git e se a árvore estava lim
 (`ollama show`); e, se informados, os hashes do GGUF base e do adaptador. A tag (por exemplo `protocolo-v2.0`) é
 criada por quem publica, depois de conferir o arquivo. Depois de gerar, não editar `dados/geracoes/`; depois do selo e
 do início da coleta, não mudar critérios, passos nem o modelo do juiz.
+
+O selo também cobre a etapa multijuiz (§10): `questoes_80.jsonl`, `config/selecao_80.json`, as notas e as sondas dos
+juízes de ~4B e, se existir, o registro de prompts, com o número de linhas e o digest de cada juiz (`selo_multijuiz`).
+
+## 10. Etapa multijuiz: juízes de ~4B genéricos × brasileiros
+
+**Pergunta.** Juízes pequenos (~4B) treinados ou ajustados para o português do Brasil avaliam as questões de forma
+diferente de juízes genéricos do mesmo porte? A análise principal é por **grupo** (genéricos × brasileiros); os pares que
+compartilham o modelo base são só um desdobramento. O porte fica comparável entre os grupos (não se mistura 7B com 4B).
+O juiz de referência continua sendo o `gpt-oss:20b` (§5), cujas notas das mesmas 80 questões já estão em `geval.jsonl`.
+
+**Questões.** As 80 questões finais do 2º, 5º e 9º ano (`dados/geracoes/questoes_80.jsonl`), idênticas aos itens de
+mesmo id em `questoes_saeb4.jsonl`. A escolha foi feita por curadoria, fora do pipeline; a lista de ids em
+`config/selecao_80.json` é a fonte da verdade, e `09b_selecionar_80.py` (`make selecionar-80`) gera o arquivo a partir
+dela, conferindo ids únicos, presença na origem, anos e total. Por célula: 14 ou 13 das 20 (2º e 9º ano) e 7 ou 6 das
+10 (5º ano). Declarar que a seleção não é um sorteio.
+
+**Juízes** (`config/juizes_multijuiz.json`, lido por `10_rodar_juizes.sh`; todos em Q4_K_M; tabela gerada por
+`11b_tabelas_protocolo.py`):
+
+<!-- gerado:juizes -->
+| Rótulo | Modelo no Ollama | Grupo | Par (base) | Família |
+|---|---|---|---|---|
+| gemma3-4b | `gemma3:4b` | genérico | gemma3 | gemma |
+| gaia-4b | `hf.co/mradermacher/Gemma-3-Gaia-PT-BR-4b-it-GGUF:Q4_K_M` | brasileiro | gemma3 | gemma |
+| qwen3.5-4b | `qwen3.5:4b` | genérico | qwen3.5 | qwen |
+| s5-nano | `hf.co/maritaca-ai/S5-nano-GGUF:Q4_K_M` | brasileiro | qwen3.5 | qwen |
+| qwen3-4b | `qwen3:4b` | genérico | qwen3 | qwen |
+| tucano2-3.7b | `tucano2-3.7b-instruct:q4_K_M` (criado por `make tucano2-gguf`) | brasileiro | qwen3 | qwen (arquitetura; tokenizador próprio) |
+| nemotron3-nano-4b | `nemotron-3-nano:4b` | genérico | — | nemotron (híbrido Mamba-2; dados sintéticos com Qwen) |
+<!-- /gerado:juizes -->
+
+Nenhum juiz é o gerador (Qwen3-4B + LoRA), mas qwen3-4b, qwen3.5-4b e s5-nano são da família Qwen, e o tucano2-3.7b
+usa a arquitetura Qwen3 (com tokenizador próprio): **viés de família**, declarar como limitação. Juízes só locais: nenhuma questão sai da máquina (a telemetria do
+DeepEval é desligada nos scripts).
+
+**Avaliação** (`10_deepeval_multijuiz.py`, `make multijuiz`). Mesmos 6 critérios e passos de `config/criterios.json`
+usados pelo juiz de referência e pelos professores, mesma entrada e mesmas faixas 0–10 → 1–5. Iguais para todos os
+juízes: API nativa do Ollama com saída estruturada (schema JSON do DeepEval; modelos de ~4B erram o JSON sem isso),
+`think: false` nos que raciocinam, temperatura 0, semente 42, janela de 8192 tokens. Os juízes rodam **um por vez**
+(baixar, avaliar, `ollama rm`), em segundo plano com `systemd-inhibit`, log em `logs/multijuiz.log`; a rodada retoma de
+onde parou. Cada linha de `multijuiz.jsonl` registra rótulo, modelo, digest, grupo, par e versão (`saeb4`). Cada
+chamada ao juiz (prompt completo e resposta bruta, inclusive as que falham) vai para `multijuiz_prompts.jsonl`; esse
+registro começou depois da rodada de 2026-12-03/04, então os 6 juízes dessa rodada não têm prompts gravados (os prompts
+são determinísticos: template do G-Eval + passos + questão).
+
+**Sondas de sanidade.** Antes das 80 questões, cada juiz passa pelas quatro sondas de `00_testar_juiz.py` em versão de 4
+alternativas (`multijuiz_sanidade.jsonl`). A rodada continua mesmo se o juiz falhar: falhar é um resultado. Resultado:
+
+<!-- gerado:sondas -->
+| Juiz | boa / resolucao_correta | boa / gabarito_coerente | gabarito errado / gabarito_coerente | conta errada / resolucao_correta | Passou |
+|---|---|---|---|---|---|
+| gemma3-4b | 5 ✓ | 5 ✓ | 5 ✗ | 2 ✓ | 3/4 |
+| gaia-4b | 5 ✓ | 5 ✓ | 5 ✗ | 5 ✗ | 2/4 |
+| qwen3.5-4b | 5 ✓ | 5 ✓ | 5 ✗ | 2 ✓ | 3/4 |
+| s5-nano | 5 ✓ | 5 ✓ | 5 ✗ | 5 ✗ | 2/4 |
+| qwen3-4b | 5 ✓ | 5 ✓ | 5 ✗ | 5 ✗ | 2/4 |
+| tucano2-3.7b | 2 ✗ | 5 ✓ | 5 ✗ | 2 ✓ | 2/4 |
+| nemotron3-nano-4b | 5 ✓ | 5 ✓ | 5 ✗ | 5 ✗ | 2/4 |
+<!-- /gerado:sondas -->
+
+Nenhum juiz de ~4B detecta o gabarito errado. gaia-4b, s5-nano e qwen3-4b também dão nota máxima à conta errada: tratar
+como **juízes que não discriminam** erros de correção e não ler suas taxas de aprovação em `resolucao_correta` e
+`gabarito_coerente` como qualidade das questões. O tucano2-3.7b reprova a resolução correta da sonda boa. As notas de
+todos os juízes ficam na análise, com essa marcação.
+
+**Conversão do Tucano 2** (`10a_converter_tucano2.sh`, `make tucano2-gguf`). O Tucano 2 3.7B Instruct
+(`Polygl0t/Tucano2-qwen-3.7B-Instruct`, revisão fixada em `10a_converter_tucano2.py`) não publica GGUF, e o conversor do
+llama.cpp falha nele: a arquitetura é Qwen3, mas o tokenizador é BPE com Metaspace e byte_fallback (estilo
+SentencePiece, 49 mil tokens), não byte-level. `10a_converter_tucano2.py` troca o `set_vocab` por um que grava o
+vocabulário como SPM ("llama"), com nota = −posição da junção BPE e sem espaço inicial. O script também baixa o
+`chat_template.jinja` (o modo `--remote` não baixa). O llama.cpp fica num commit fixado e é compilado com
+`-DCMAKE_C_COMPILER=/usr/bin/gcc` explícito. Antes dos pesos, só o vocabulário é convertido e
+`10a_comparar_tokenizacao.py` compara a tokenização com o original em textos de teste e nas 80 questões: **87/87
+idênticos**; se algum diferir, a conversão para. Os pesos são lidos direto do Hugging Face, convertidos para f16 e
+quantizados para Q4_K_M; os arquivos intermediários são apagados.
+
+**Análise** (`11_analisar_multijuiz.py`, `make analisar-multijuiz` → `resultados/multijuiz.{md,json}`). Por juiz:
+sondas, cobertura, tempo e taxa de aprovação por critério com IC de Wilson; AC1 de cada juiz com a referência e entre
+todos os juízes; por par: AC1 entre o par e diferença de aprovação (brasileiro − genérico) com IC 95% e p corrigido por
+Holm. `11b_tabelas_protocolo.py` regenera as tabelas de juízes e de sondas desta seção (os dois rodam em
+`make analisar-multijuiz`). Painel local, só leitura: `make painel`. Instantâneo estático do mesmo painel
+(`12b_exportar_painel.py`, `make painel-estatico`) e publicação no GitHub Pages, branch `gh-pages`
+(`12c_publicar_painel.sh`, `make publicar-painel`). O Pages é **público**: o instantâneo traz o texto das 80 questões e
+as justificativas dos juízes, decisão do pesquisador em 2026-12-04.
+
+**Juiz novo.** Entra por `config/juizes_multijuiz.json` (rótulo, modelo, grupo, par, família e, se não der para
+baixá-lo com `ollama pull`, o alvo do Makefile que o cria, com script numerado `10a_*`). Depois: `make multijuiz
+JUIZES=<rótulo>`, `make analisar-multijuiz`, revisão do texto desta seção e novo `make congelar`. Critérios: local,
+porte comparável ao dos outros (~4B), nunca o gerador.
+
+**Limitações a declarar.**
+- Viés de família Qwen em três juízes (e arquitetura Qwen3 no Tucano 2); o gerador também é Qwen.
+- Nenhum juiz passou em todas as sondas; três não discriminam conta errada.
+- O template do G-Eval do DeepEval é em inglês; só os passos e a questão estão em português, e as justificativas saem
+  em inglês. Isso pode desfavorecer os juízes brasileiros.
+- O Tucano 2 roda numa conversão feita aqui; a tokenização foi conferida, mas não as saídas do modelo contra o original.
+- Q4_K_M em todos: a quantização pode afetar juízes de forma diferente.
+- 80 questões escolhidas por curadoria, não por sorteio; sem inferência por célula.

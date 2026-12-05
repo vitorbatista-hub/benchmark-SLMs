@@ -3,7 +3,8 @@
 Inclui sha256 de config/, modelo/, das questões geradas e do resultado do juiz (o "selo": prova que o juiz foi
 fechado antes de qualquer professor ver uma folha), versões do Python, do deepeval e do llama.cpp, o commit do
 git, e o modelo/digest do juiz (via `ollama show`, se disponível). Opcionalmente os hashes do GGUF base e do
-adaptador. Não cria tag nem faz push: a tag é decisão de quem publica (`git tag protocolo-v2.0`).
+adaptador. Também sela a etapa multijuiz: questoes_80.jsonl e as saídas dos juízes locais (notas, sondas e, se existir,
+o registro de prompts), com o número de linhas por juiz. Não cria tag nem faz push: a tag é decisão de quem publica (`git tag protocolo-v2.0`).
 
   python 07_congelar.py --juiz-modelo gpt-oss:20b [--gguf caminho] [--lora caminho]
 """
@@ -15,9 +16,14 @@ import subprocess
 import time
 from importlib.metadata import PackageNotFoundError, version
 
-from comum import DADOS, RAIZ
+from collections import Counter
+
+from comum import DADOS, RAIZ, ler_jsonl
 
 SAIDA = RAIZ / "config" / "CONGELADO.json"
+AUTO = DADOS / "avaliacao_auto"
+MULTIJUIZ = [DADOS / "geracoes" / "questoes_80.jsonl", AUTO / "multijuiz.jsonl", AUTO / "multijuiz_sanidade.jsonl",
+             AUTO / "multijuiz_prompts.jsonl"]
 
 
 def sha256(caminho, bloco=1 << 20):
@@ -50,9 +56,10 @@ def main():
     a = ap.parse_args()
 
     arquivos = sorted([*(RAIZ / "config").glob("*.json"), *(RAIZ / "config").glob("*.csv"), *(RAIZ / "modelo").glob("*"),
-                       DADOS / "geracoes" / "questoes.jsonl", DADOS / "avaliacao_auto" / "geval.jsonl"])
+                       DADOS / "geracoes" / "questoes.jsonl", DADOS / "avaliacao_auto" / "geval.jsonl", *MULTIJUIZ])
     arquivos = [f for f in arquivos if f.is_file() and f.name != "CONGELADO.json"]
     geval = DADOS / "avaliacao_auto" / "geval.jsonl"
+    multijuiz = AUTO / "multijuiz.jsonl"
     registro = {
         "congelado_em": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "commit_git": comando("git", "-C", str(RAIZ), "rev-parse", "HEAD"),
@@ -62,6 +69,10 @@ def main():
         "juiz": {"modelo": a.juiz_modelo, "ollama_show": comando("ollama", "show", a.juiz_modelo)},
         "selo_do_juiz": {"arquivo": "dados/avaliacao_auto/geval.jsonl", "linhas": sum(1 for _ in geval.open(encoding="utf-8")),
                          "sha256": sha256(geval)} if geval.exists() else None,
+        "selo_multijuiz": {"arquivo": "dados/avaliacao_auto/multijuiz.jsonl", "sha256": sha256(multijuiz),
+                           "linhas_por_juiz": dict(sorted(Counter(r["rotulo"] for r in ler_jsonl(multijuiz)).items())),
+                           "digests": {r["rotulo"]: r.get("digest") for r in ler_jsonl(multijuiz)}}
+        if multijuiz.exists() else None,
         "modelos": {nome: {"arquivo": caminho, "sha256": sha256(caminho)} for nome, caminho in
                     (("gguf_base", a.gguf), ("adaptador_lora", a.lora)) if caminho},
         "arquivos": {str(f.relative_to(RAIZ)): sha256(f) for f in arquivos},
