@@ -9,6 +9,7 @@
     {"rotulo": "s5-nano", "modelo": "hf.co/maritaca-ai/S5-nano-GGUF:Q4_K_M", "grupo": "brasileiro", "par": "qwen3.5", "familia": "qwen", "preparo": null},
     {"rotulo": "qwen3-4b", "modelo": "qwen3:4b", "grupo": "generico", "par": "qwen3", "familia": "qwen", "preparo": null},
     {"rotulo": "tucano2-3.7b", "modelo": "tucano2-3.7b-instruct:q4_K_M", "grupo": "brasileiro", "par": "qwen3", "familia": "qwen (arquitetura; tokenizador próprio)", "preparo": "tucano2-gguf"},
-    {"rotulo": "nemotron3-nano-4b", "modelo": "nemotron-3-nano:4b", "grupo": "generico", "par": null, "familia": "nemotron (híbrido Mamba-2; dados sintéticos com Qwen)", "preparo": null}
+    {"rotulo": "nemotron3-nano-4b", "modelo": "nemotron-3-nano:4b", "grupo": "generico", "par": null, "familia": "nemotron (híbrido Mamba-2; dados sintéticos com Qwen)", "preparo": null},
+    {"rotulo": "compassverifier-3b", "modelo": "hf.co/mradermacher/CompassVerifier-3B-GGUF:Q4_K_M", "grupo": "generico", "par": null, "familia": "qwen (arquitetura qwen2; verificador de respostas)", "preparo": null}
   ]
 }

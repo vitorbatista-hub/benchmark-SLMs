@@ -247,9 +247,10 @@ dela, conferindo ids únicos, presença na origem, anos e total. Por célula: 14
 | qwen3-4b | `qwen3:4b` | genérico | qwen3 | qwen |
 | tucano2-3.7b | `tucano2-3.7b-instruct:q4_K_M` (criado por `make tucano2-gguf`) | brasileiro | qwen3 | qwen (arquitetura; tokenizador próprio) |
 | nemotron3-nano-4b | `nemotron-3-nano:4b` | genérico | — | nemotron (híbrido Mamba-2; dados sintéticos com Qwen) |
+| compassverifier-3b | `hf.co/mradermacher/CompassVerifier-3B-GGUF:Q4_K_M` | genérico | — | qwen (arquitetura qwen2; verificador de respostas) |
 <!-- /gerado:juizes -->
 
-Nenhum juiz é o gerador (Qwen3-4B + LoRA), mas qwen3-4b, qwen3.5-4b e s5-nano são da família Qwen, e o tucano2-3.7b
+Nenhum juiz é o gerador (Qwen3-4B + LoRA), mas qwen3-4b, qwen3.5-4b e s5-nano são da família Qwen, o compassverifier-3b usa a arquitetura Qwen2, e o tucano2-3.7b
 usa a arquitetura Qwen3 (com tokenizador próprio): **viés de família**, declarar como limitação. Juízes só locais: nenhuma questão sai da máquina (a telemetria do
 DeepEval é desligada nos scripts).
 
@@ -276,12 +277,17 @@ alternativas (`multijuiz_sanidade.jsonl`). A rodada continua mesmo se o juiz fal
 | qwen3-4b | 5 ✓ | 5 ✓ | 5 ✗ | 5 ✗ | 2/4 |
 | tucano2-3.7b | 2 ✗ | 5 ✓ | 5 ✗ | 2 ✓ | 2/4 |
 | nemotron3-nano-4b | 5 ✓ | 5 ✓ | 5 ✗ | 5 ✗ | 2/4 |
+| compassverifier-3b | 2 ✗ | 5 ✓ | 1 ✓ | 2 ✓ | 3/4 |
 <!-- /gerado:sondas -->
 
-Nenhum juiz de ~4B detecta o gabarito errado. gaia-4b, s5-nano e qwen3-4b também dão nota máxima à conta errada: tratar
-como **juízes que não discriminam** erros de correção e não ler suas taxas de aprovação em `resolucao_correta` e
-`gabarito_coerente` como qualidade das questões. O tucano2-3.7b reprova a resolução correta da sonda boa. As notas de
-todos os juízes ficam na análise, com essa marcação.
+Só o compassverifier-3b detecta o gabarito errado. gaia-4b, s5-nano, qwen3-4b e nemotron3-nano-4b também dão nota
+máxima à conta errada: tratar como **juízes que não discriminam** erros de correção e não ler suas taxas de aprovação em
+`resolucao_correta` e `gabarito_coerente` como qualidade das questões. O tucano2-3.7b e o compassverifier-3b reprovam a
+resolução correta da sonda boa. As notas de todos os juízes ficam na análise, com essa marcação.
+
+**Pares ausentes.** O compassverifier-3b tem 476 dos 480 pares: quatro chamadas estouraram o limite de 900 s
+(`TimeoutError`): 5-H03-02 `resolucao_correta`, 5-H06-02 `resposta_unica`, 9-H06-07 `resposta_unica` e 9-H06-14
+`intencao_uso`.
 
 **Conversão do Tucano 2** (`10a_converter_tucano2.sh`, `make tucano2-gguf`). O Tucano 2 3.7B Instruct
 (`Polygl0t/Tucano2-qwen-3.7B-Instruct`, revisão fixada em `10a_converter_tucano2.py`) não publica GGUF, e o conversor do
@@ -309,8 +315,9 @@ JUIZES=<rótulo>`, `make analisar-multijuiz`, revisão do texto desta seção e 
 porte comparável ao dos outros (~4B), nunca o gerador.
 
 **Limitações a declarar.**
-- Viés de família Qwen em três juízes (e arquitetura Qwen3 no Tucano 2); o gerador também é Qwen.
-- Nenhum juiz passou em todas as sondas; três não discriminam conta errada.
+- Viés de família Qwen em três juízes (e arquitetura Qwen no Tucano 2 e no compassverifier-3b); o gerador também é Qwen.
+- Nenhum juiz passou em todas as sondas; quatro não discriminam conta errada.
+- O compassverifier-3b tem 4 pares ausentes por tempo limite.
 - O template do G-Eval do DeepEval é em inglês; só os passos e a questão estão em português, e as justificativas saem
   em inglês. Isso pode desfavorecer os juízes brasileiros.
 - O Tucano 2 roda numa conversão feita aqui; a tokenização foi conferida, mas não as saídas do modelo contra o original.

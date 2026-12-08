@@ -12,6 +12,7 @@ Aprovado = nota ≥ 4. Referência: gpt-oss-20b (juiz do protocolo, não é de ~
 | qwen3-4b | generico | qwen3 | 2/4 | 480 | 7.5 |
 | s5-nano | brasileiro | qwen3.5 | 2/4 | 480 | 10.3 |
 | qwen3.5-4b | generico | qwen3.5 | 3/4 | 480 | 10.1 |
+| compassverifier-3b | generico | — | 3/4 | 476 | 3.4 |
 | nemotron3-nano-4b | generico | — | 2/4 | 480 | 6.1 |
 | gpt-oss-20b | referencia | — | — | 480 | — |
 
@@ -25,6 +26,7 @@ Aprovado = nota ≥ 4. Referência: gpt-oss-20b (juiz do protocolo, não é de ~
 | qwen3-4b | 62% | 72% | 66% | 74% | 81% | 66% |
 | s5-nano | 70% | 71% | 71% | 84% | 75% | 69% |
 | qwen3.5-4b | 64% | 72% | 69% | 38% | 60% | 66% |
+| compassverifier-3b | 49% | 72% | 80% | 72% | 61% | 76% |
 | nemotron3-nano-4b | 78% | 71% | 61% | 64% | 57% | 78% |
 | gpt-oss-20b | 71% | 75% | 69% | 89% | 88% | 65% |
 
@@ -38,9 +40,10 @@ Aprovado = nota ≥ 4. Referência: gpt-oss-20b (juiz do protocolo, não é de ~
 | qwen3-4b | 0.798 | 0.918 | 0.866 | 0.676 | 0.745 | 0.795 |
 | s5-nano | 0.722 | 0.938 | 0.957 | 0.803 | 0.712 | 0.888 |
 | qwen3.5-4b | 0.822 | 0.918 | 0.912 | -0.052 | 0.51 | 0.841 |
+| compassverifier-3b | 0.392 | 0.796 | 0.751 | 0.691 | 0.495 | 0.828 |
 | nemotron3-nano-4b | 0.859 | 0.897 | 0.679 | 0.569 | 0.501 | 0.661 |
 
-AC1 entre todos os juízes de ~4B: resolucao_correta 0.764, gabarito_coerente 0.815, resposta_unica 0.468, dados_suficientes 0.536, aderencia_ano_habilidade 0.633, intencao_uso 0.705
+AC1 entre todos os juízes de ~4B: resolucao_correta 0.681, gabarito_coerente 0.801, resposta_unica 0.48, dados_suficientes 0.547, aderencia_ano_habilidade 0.601, intencao_uso 0.725
 
 ## Par gemma3: gemma3-4b × gaia-4b
 

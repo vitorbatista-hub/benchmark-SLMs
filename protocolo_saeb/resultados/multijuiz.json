@@ -429,6 +429,77 @@
         }
       }
     },
+    "compassverifier-3b": {
+      "juiz": "hf.co/mradermacher/CompassVerifier-3B-GGUF:Q4_K_M",
+      "grupo": "generico",
+      "par": null,
+      "digest": "8f1ebba28d0e27a1d18a27726a2e12c27d311003abad784d94adc596a580d10a",
+      "pares_avaliados": 476,
+      "sondas_passou": "3/4",
+      "segundos_medio": 3.4,
+      "criterios": {
+        "resolucao_correta": {
+          "n": 79,
+          "aprovacao": 0.494,
+          "ic95": [
+            38.6,
+            60.2
+          ],
+          "nota_media": 3.33,
+          "ac1_com_referencia": 0.392
+        },
+        "gabarito_coerente": {
+          "n": 80,
+          "aprovacao": 0.725,
+          "ic95": [
+            61.9,
+            81.1
+          ],
+          "nota_media": 3.96,
+          "ac1_com_referencia": 0.796
+        },
+        "resposta_unica": {
+          "n": 78,
+          "aprovacao": 0.795,
+          "ic95": [
+            69.2,
+            87.0
+          ],
+          "nota_media": 4.21,
+          "ac1_com_referencia": 0.751
+        },
+        "dados_suficientes": {
+          "n": 80,
+          "aprovacao": 0.725,
+          "ic95": [
+            61.9,
+            81.1
+          ],
+          "nota_media": 3.95,
+          "ac1_com_referencia": 0.691
+        },
+        "aderencia_ano_habilidade": {
+          "n": 80,
+          "aprovacao": 0.613,
+          "ic95": [
+            50.3,
+            71.2
+          ],
+          "nota_media": 3.69,
+          "ac1_com_referencia": 0.495
+        },
+        "intencao_uso": {
+          "n": 79,
+          "aprovacao": 0.759,
+          "ic95": [
+            65.5,
+            84.0
+          ],
+          "nota_media": 4.08,
+          "ac1_com_referencia": 0.828
+        }
+      }
+    },
     "nemotron3-nano-4b": {
       "juiz": "nemotron-3-nano:4b",
       "grupo": "generico",
@@ -791,11 +862,11 @@
     }
   },
   "concordancia_todos": {
-    "resolucao_correta": 0.764,
-    "gabarito_coerente": 0.815,
-    "resposta_unica": 0.468,
-    "dados_suficientes": 0.536,
-    "aderencia_ano_habilidade": 0.633,
-    "intencao_uso": 0.705
+    "resolucao_correta": 0.681,
+    "gabarito_coerente": 0.801,
+    "resposta_unica": 0.48,
+    "dados_suficientes": 0.547,
+    "aderencia_ano_habilidade": 0.601,
+    "intencao_uso": 0.725
   }
 }
