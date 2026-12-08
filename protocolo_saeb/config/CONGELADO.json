@@ -1,13 +1,13 @@
 {
-  "congelado_em": "2026-12-05T12:39:39",
-  "commit_git": "101aeed13c5ef4e3f17218ec6347b60785afe46a",
+  "congelado_em": "2026-12-08T12:51:12",
+  "commit_git": "f55d440935807c9490c294ea98300287b4d72055",
   "arvore_git_limpa": true,
   "python": "3.14.4",
   "deepeval": "4.3.4",
   "llama_cpp": null,
   "juiz": {
     "modelo": "gpt-oss:20b",
-    "ollama_show": "Model\n    architecture        gpt-oss    \n    parameters          20.9B      \n    context length      131072     \n    embedding length    2880       \n    quantization        MXFP4      \n    requires            0.30.0     \n\n  Capabilities\n    completion     \n    tools          \n    thinking       \n        levels     low, medium, high    \n        default    medium               \n\n  Parameters\n    temperature    1    \n\n  License\n    Apache License               \n    Version 2.0, January 2004    \n    ..."
+    "ollama_show": null
   },
   "selo_do_juiz": {
     "arquivo": "dados/avaliacao_auto/geval.jsonl",
@@ -16,8 +16,9 @@
   },
   "selo_multijuiz": {
     "arquivo": "dados/avaliacao_auto/multijuiz.jsonl",
-    "sha256": "34ea1ca711df52f2bcfb1571297eb44c21ed4ffbd861d0e5931949a14d7980fe",
+    "sha256": "33680dcc7578156b47489845e954ced2d36d47ed7ea6a64ba975bd0404a6a8d2",
     "linhas_por_juiz": {
+      "compassverifier-3b": 476,
       "gaia-4b": 480,
       "gemma3-4b": 480,
       "nemotron3-nano-4b": 480,
@@ -33,7 +34,8 @@
       "s5-nano": "a8bddc17437f9b5e9c53672dd2b1c84c0b2196e842f849b989299a678aaadb48",
       "qwen3-4b": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
       "tucano2-3.7b": "9ac2cce2634859de58cd3d797cac2588c52120b76b9948c0c11c98654f0f28de",
-      "nemotron3-nano-4b": "d94b6dfae26d340fd16599d8cd5301945bb42b6bd7a7c70f2078559562f60cbe"
+      "nemotron3-nano-4b": "d94b6dfae26d340fd16599d8cd5301945bb42b6bd7a7c70f2078559562f60cbe",
+      "compassverifier-3b": "8f1ebba28d0e27a1d18a27726a2e12c27d311003abad784d94adc596a580d10a"
     }
   },
   "modelos": {},
@@ -41,13 +43,13 @@
     "config/celulas.json": "db576ee510a14e28d2f6f86cd17f027b7a3c4f512f91c9c49d7113b2e7c4ef66",
     "config/criterios.json": "bd9e3c6addb4a9d251feaa4f1913b656ee9dff4e098f515f5a855c79ede42053",
     "config/equivalencia_habilidades.csv": "e9ddcbf7bf29411283e18df615b894e473832b04ec584b1f6e126e452e33863a",
-    "config/juizes_multijuiz.json": "1d0050adba247e99f86c643878591327f03ef93409ef951989aab10d4bf4de98",
+    "config/juizes_multijuiz.json": "44ba7cac3e6ed4efd160c26d1c21cef44b7bd26f60c12b215b8342388375bea2",
     "config/protocolo.json": "1b1d5ed4eb368fabb69823de5a0ae7e651f9459703684a0a9f08ef33994e609b",
     "config/selecao_80.json": "7d6e685b138137045ad81b1920d74ae34a01650dbe4bd3b27707785718d40059",
     "dados/avaliacao_auto/geval.jsonl": "763da2c40d118d00b91566966fd7785a396b070c52979255ec25f7c88c18a69a",
-    "dados/avaliacao_auto/multijuiz.jsonl": "34ea1ca711df52f2bcfb1571297eb44c21ed4ffbd861d0e5931949a14d7980fe",
-    "dados/avaliacao_auto/multijuiz_prompts.jsonl": "6f1d29436a990937e1169b4845f8f39c15b9077dfdfe8a6b9ef462cb8e7e3c2b",
-    "dados/avaliacao_auto/multijuiz_sanidade.jsonl": "250ae37e65a74338a875c704e2cbfae33a8f3f2329786a74eb1fb2235fc7a10e",
+    "dados/avaliacao_auto/multijuiz.jsonl": "33680dcc7578156b47489845e954ced2d36d47ed7ea6a64ba975bd0404a6a8d2",
+    "dados/avaliacao_auto/multijuiz_prompts.jsonl": "6021cba0bfceb0f83994a9249e02f468b3414ff7728635b5d56d0f18e7f9792a",
+    "dados/avaliacao_auto/multijuiz_sanidade.jsonl": "d5593204c91bc3c4823a4f261a71d9a50c5ca5d9108d243e73778569df14d848",
     "dados/geracoes/questoes.jsonl": "8dceaf46a469b93e1eb6d5af6f8606707b8632b109d358259888efd4a813b97d",
     "dados/geracoes/questoes_80.jsonl": "ccbe9b929d10754eb8dc2b199b3f8eda2b08c110e86d749411a99d987bd559ff",
     "modelo/ORIGEM.md": "99027b0393686c617890a0be078652c3ec5fac72ece673b44cb7c1a1cdaf69f1",
