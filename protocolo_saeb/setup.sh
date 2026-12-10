@@ -8,7 +8,7 @@ for cand in python3.12 python3.11 python3.13 python3.10 python3; do
     PY="$cand"; break
   fi
 done
-[ -n "${PY:-}" ] || { echo "Python >= 3.10 não encontrado. Instale uma versão 3.10-3.13 (pyenv, gerenciador de pacotes do sistema ou python.org)." >&2; exit 1; }
+[ -n "${PY:-}" ] || { echo "Python >= 3.10 não encontrado. Instale uma versão 3.10 ou mais nova (pyenv, gerenciador de pacotes do sistema ou python.org)." >&2; exit 1; }
 
 echo "usando $($PY --version) ($(command -v $PY))"
 "$PY" -m venv .venv

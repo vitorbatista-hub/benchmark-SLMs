@@ -18,6 +18,12 @@ scripts/05_analisar.py       estatísticas → resultados/resumo.{json,md}
 scripts/06_composicao.py     proporção por ano/habilidade → dados/geracoes/COMPOSICAO.md
 scripts/07_congelar.py       hashes e versões; sela o resultado do juiz → config/CONGELADO.json
 scripts/08_taxonomia.py      causas de reprovação (juiz e professores) → dados/taxonomia/
+scripts/09b_selecionar_80.py     80 questões finais, pela lista de config/selecao_80.json → dados/geracoes/questoes_80.jsonl
+scripts/10a_converter_tucano2.sh converte o Tucano 2 para GGUF e cria o modelo no Ollama
+scripts/10_rodar_juizes.sh       G-Eval das 80 questões com os juízes de config/juizes_multijuiz.json, um por vez
+scripts/11_analisar_multijuiz.py concordância entre juízes → resultados/multijuiz.{json,md}
+scripts/11b_tabelas_protocolo.py regenera as tabelas do PROTOCOLO.md §10
+scripts/12_painel.py             painel local da rodada (12b exporta uma cópia estática; 12c publica)
 modelo/                  cópia fixa de prompt, gramática e taxonomia do app (ver ORIGEM.md)
 ```
 
@@ -27,7 +33,7 @@ Pré-requisitos (nada é instalado nem baixado automaticamente, exceto `make set
 
 | Item | Para quê | Como |
 |---|---|---|
-| Python 3.10–3.13 | `deepeval` (3.12 recomendado) | `make setup` cria `.venv` e `requirements.lock` |
+| Python 3.10 ou mais novo | `deepeval` (ambiente atual: 3.14.4) | `make setup` cria `.venv` e `requirements.lock` |
 | `llama-server` | gerar com Qwen3-4B + LoRA | compilar ou instalar o [llama.cpp](https://github.com/ggml-org/llama.cpp) |
 | `Qwen3-4B-Q4_K_M.gguf` (~2,5 GB) | modelo base | `make baixar-qwen` |
 | LoRA `lora_4b_v7b_s44.f16.gguf` | adaptador | copiar do repositório do modelo (`gguf/`) para `modelos/` (`LORA`) |
@@ -56,6 +62,23 @@ make congelar                      # sela o resultado do juiz antes da coleta hu
 make amostra PROFESSORES="P1 P2 P3"   # todos avaliam todos os itens; entregar só dados/humana/folha_*.csv
 make analisar taxonomia                # depois que as folhas voltarem preenchidas
 ```
+
+## Etapa multijuiz (80 questões)
+
+Juízes locais menores avaliam as 80 questões finais (PROTOCOLO.md §10). Precisa do Ollama no ar
+(`make juiz-iniciar`). Os juízes ficam em `config/juizes_multijuiz.json`.
+
+```bash
+make selecionar-80                 # monta questoes_80.jsonl
+make tucano2-gguf                  # só para o juiz tucano2 (~10 GB de disco no pico)
+make multijuiz                     # em segundo plano; JUIZES="rótulo ..." escolhe quais rodar
+make analisar-multijuiz            # relatório e tabelas do PROTOCOLO.md
+make congelar                      # sela o resultado
+```
+
+Acompanhe com `tail -f logs/multijuiz.log` ou `make painel` (http://127.0.0.1:8765, só leitura).
+`make publicar-painel` envia o painel ao GitHub Pages, que é **público** e inclui o texto das questões e as
+justificativas dos juízes.
 
 Todos os passos retomam de onde pararam. `dados/humana/chave.csv` liga o código da planilha ao item e **não vai
 para os professores**. `00_verificar_ambiente.py` e `00_testar_juiz.py` não geram nem avaliam as 160 questões.

@@ -11,7 +11,7 @@ certifi==2026.10.23
 charset-normalizer==3.5.2
 click==8.3.3
 confident-trace==0.1.14
-deepeval==4.3.4
+deepeval==4.3.7
 distro==1.9.0
 execnet==2.1.2
 filelock==4.2.10
