@@ -31,11 +31,12 @@ REFERENCIA = {"rotulo": "gpt-oss-20b", "juiz": "gpt-oss:20b", "grupo": "referenc
 
 
 def juizes_planejados():
-    """Lista de juízes de config/juizes_multijuiz.json, na ordem: rótulo, modelo, grupo, par."""
+    """Lista de juízes de config/juizes_multijuiz.json, na ordem: rótulo, modelo, grupo, par, camada."""
     if not CONFIG_JUIZES.exists():
         return []
     juizes = json.loads(CONFIG_JUIZES.read_text(encoding="utf-8"))["juizes"]
-    return [{"rotulo": j["rotulo"], "juiz": j["modelo"], "grupo": j["grupo"], "par": j["par"]} for j in juizes]
+    return [{"rotulo": j["rotulo"], "juiz": j["modelo"], "grupo": j["grupo"], "par": j["par"],
+             "camada": j["camada"]} for j in juizes]
 
 
 def em_execucao():

@@ -109,3 +109,9 @@ def test_tabelas_do_protocolo_em_dia_e_com_juiz_novo():
     novo = {"rotulo": "novo-4b", "modelo": "x:4b", "grupo": "brasileiro", "par": None, "familia": "y", "camada": "4b", "preparo": None}
     assert any("novo-4b" in l and "ainda não rodou" in l for l in tabelas.tabela_sondas(juizes + [novo], sanidade))
     assert any(l.startswith("| novo-4b | `x:4b` | 4b | brasileiro | — |") for l in tabelas.tabela_juizes([novo]))
+
+
+def test_painel_informa_a_camada_de_cada_juiz():
+    painel = carregar("12_painel.py")
+    config = json.loads(painel.CONFIG_JUIZES.read_text(encoding="utf-8"))["juizes"]
+    assert {j["rotulo"]: j["camada"] for j in painel.montar()["juizes"]} == {j["rotulo"]: j["camada"] for j in config}

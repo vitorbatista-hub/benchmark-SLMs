@@ -178,6 +178,9 @@ function corSeq(x) {
   const i = Math.min(6, Math.floor(x * 7));
   return [`var(--seq-${i})`, `var(--seqt-${i})`];
 }
+// Camada de porte das médias por grupo: não se mistura 7B com 4B (PROTOCOLO.md §10).
+const CAMADA_PRINCIPAL = "4b";
+const porte = j => j.camada && j.camada !== CAMADA_PRINCIPAL ? ` <span class="chip">${esc(j.camada.toUpperCase())}</span>` : "";
 function rotuloGrupo(g) { return g === "generico" ? "genérico" : g === "brasileiro" ? "brasileiro" : "referência"; }
 
 // ---------- abas ----------
@@ -261,7 +264,9 @@ function renderAprovacao(ix) {
 // cada modelo pesa igual, e um modelo com mais notas não domina o grupo.
 function renderGrupos(ix) {
   const esp = D.esperado_por_juiz;
-  const comDados = D.juizes.filter(j => Object.keys(ix.por[j.rotulo] || {}).length);
+  const avaliou = D.juizes.filter(j => Object.keys(ix.por[j.rotulo] || {}).length);
+  const comDados = avaliou.filter(j => j.camada === CAMADA_PRINCIPAL);
+  const outras = avaliou.filter(j => j.camada !== CAMADA_PRINCIPAL);
   const completo = j => Object.keys(ix.por[j.rotulo]).length >= esp;
   const usados = comDados.filter(j => estado.incompletos || completo(j));
   const fora = comDados.filter(j => !usados.includes(j));
@@ -285,7 +290,7 @@ function renderGrupos(ix) {
   const media = (js, c) => { const v = js.map(j => tx(j, c).taxa).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   const colunas = [...crits, null];
   const cel = (x, tip) => { const [bg, fg] = corSeq(x); return `<td class="cel ${x == null ? "vazio" : ""}" style="background:${bg};color:${fg}" data-tip="${tip}">${pct(x)}</td>`; };
-  const linhaModelo = j => `<tr><td style="padding-left:20px">${esc(j.rotulo)}${completo(j) ? "" : ' <span class="sub">(parcial)</span>'}</td>${colunas.map(c => {
+  const linhaModelo = j => `<tr><td style="padding-left:20px">${esc(j.rotulo)}${porte(j)}${completo(j) ? "" : ' <span class="sub">(parcial)</span>'}</td>${colunas.map(c => {
     const t = tx(j, c); return cel(t.taxa, `${esc(j.rotulo)} · ${esc(c ?? "geral")}<br>${t.n ? `${pct(t.taxa)} aprovadas de ${t.n}` : "sem notas"}`);
   }).join("")}</tr>`;
   const linhaMedia = (js, nome) => `<tr><td><b>${nome}</b> <span class="sub">média de ${js.length} modelo${js.length === 1 ? "" : "s"}</span></td>${colunas.map(c => {
@@ -296,6 +301,9 @@ function renderGrupos(ix) {
     const d = g == null || b == null ? null : b - g;
     return `<td class="num" style="text-align:center;font-weight:600">${d == null ? "—" : (d > 0 ? "+" : "") + (Math.round(d * 1e6) / 1e4).toFixed(0) + " p.p."}</td>`;
   }).join("")}</tr>`;
+  const linhasOutras = outras.length
+    ? `<tr><td colspan="${colunas.length + 1}" class="sub">Outro porte, fora das médias e da diferença (mesmas questões):</td></tr>` + outras.map(linhaModelo).join("")
+    : "";
   const cab = colunas.map(c => {
     const cr = D.criterios.find(x => x.id === c);
     const n = c ? comum[c].size : null;
@@ -305,10 +313,10 @@ function renderGrupos(ix) {
     ? linhaMedia(G, "Genéricos") + G.map(linhaModelo).join("") + linhaMedia(B, "Brasileiros") + B.map(linhaModelo).join("") + linhaDif
     : `<tr><td colspan="${colunas.length + 1}" class="sub">Ainda não há modelo ${G.length ? "brasileiro" : B.length ? "genérico" : "de nenhum grupo"} ${estado.incompletos ? "com notas" : "completo"}. ${estado.incompletos ? "" : "Marque “incluir juízes incompletos” para ver os parciais."}</td></tr>`;
   return `<div class="cartao calor"><h2>Genéricos × brasileiros</h2>
-    <p class="sub">Taxa de aprovação (nota ≥ ${D.limiar}) de cada modelo e média de cada grupo, com cada modelo pesando igual. Os modelos não precisam ter a mesma base, e por isso a diferença descreve os grupos disponíveis, sem atribuir a causa ao ajuste para o português. Todos os modelos usados são comparados nas mesmas questões: a interseção do que todos já avaliaram, contada abaixo de cada critério. * = critério do núcleo.</p>
+    <p class="sub">Taxa de aprovação (nota ≥ ${D.limiar}) de cada modelo e média de cada grupo, com cada modelo pesando igual. As médias usam só os juízes de ${CAMADA_PRINCIPAL.toUpperCase()}. Os modelos não precisam ter a mesma base, e por isso a diferença descreve os grupos disponíveis, sem atribuir a causa ao ajuste para o português. Todos os modelos usados são comparados nas mesmas questões: a interseção do que todos já avaliaram, contada abaixo de cada critério. * = critério do núcleo.</p>
     <div class="filtros"><label class="sub"><input type="checkbox" id="fIncompletos" ${estado.incompletos ? "checked" : ""}> incluir juízes incompletos (reduz as questões comparadas às que eles já avaliaram)</label>
       ${fora.length ? `<span class="sub">fora: ${fora.map(j => esc(j.rotulo) + ` (${Object.keys(ix.por[j.rotulo]).length}/${esp})`).join(", ")}</span>` : ""}</div>
-    <table><thead><tr><th>Modelo</th>${cab}</tr></thead><tbody>${corpo}</tbody></table>
+    <table><thead><tr><th>Modelo</th>${cab}</tr></thead><tbody>${corpo}${linhasOutras}</tbody></table>
     <p class="sub">Com poucos modelos por grupo, a média pode ser puxada por um só modelo: olhe as linhas de cada um antes de concluir.</p></div>`;
 }
 
@@ -349,7 +357,7 @@ function renderPares(ix) {
         <div class="num" style="text-align:right">—</div>
         <div class="num" style="text-align:right">—</div>`;
     }).join("");
-    return `<div class="cartao"><h2>Sem par: ${esc(j.rotulo)}</h2>
+    return `<div class="cartao"><h2>Sem par: ${esc(j.rotulo)}${porte(j)}</h2>
       <p class="sub">Não há modelo ${j.grupo === "brasileiro" ? "genérico" : "brasileiro"} com a mesma base; o gráfico mostra só este juiz, nas ${its.size} questões que ele já avaliou.</p>
       <div class="leg"><span><i style="background:var(${cor})"></i>${esc(j.rotulo)} (${rotuloGrupo(j.grupo)})</span></div>
       <div class="par"><div class="cab cab-crit">Critério</div><div class="cab">Taxa de aprovação</div><div class="cab" style="text-align:right">Brasileiro − genérico</div><div class="cab" style="text-align:right">Mesma decisão</div>${its.size ? linhas : '<div class="sub" style="grid-column:1/-1">Ainda não há questões avaliadas por este juiz.</div>'}</div></div>`;
