@@ -18,7 +18,7 @@ modelos_local_gguf/
 *.bin
 
 # Logs de execução
-logs/*.jsonl
+logs/*
 !logs/.gitkeep
 
 # IDE
