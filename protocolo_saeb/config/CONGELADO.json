@@ -1,7 +1,7 @@
 {
-  "congelado_em": "2026-12-09T11:44:12",
-  "commit_git": "34d8bf1a5ad5a5c845fb38f4182c588e4b471bc5",
-  "arvore_git_limpa": false,
+  "congelado_em": "2026-12-09T21:51:53",
+  "commit_git": "62dd0c6663841b77b5784b24162520cbf8e43143",
+  "arvore_git_limpa": true,
   "python": "3.14.4",
   "deepeval": "4.3.7",
   "llama_cpp": null,
@@ -16,8 +16,9 @@
   },
   "selo_multijuiz": {
     "arquivo": "dados/avaliacao_auto/multijuiz.jsonl",
-    "sha256": "1f827ec8d346d2630745786963912686e6dd619fa737cbe23ca1b4dc7cff55fd",
+    "sha256": "870d686493f3f3d416da822a1ac34c54fbfb7e9a9de054be5d203ad97d2ac358",
     "linhas_por_juiz": {
+      "amadeus-7b": 480,
       "compassverifier-3b": 480,
       "gaia-4b": 480,
       "gemma3-4b": 480,
@@ -35,7 +36,8 @@
       "qwen3-4b": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
       "tucano2-3.7b": "9ac2cce2634859de58cd3d797cac2588c52120b76b9948c0c11c98654f0f28de",
       "nemotron3-nano-4b": "d94b6dfae26d340fd16599d8cd5301945bb42b6bd7a7c70f2078559562f60cbe",
-      "compassverifier-3b": "8f1ebba28d0e27a1d18a27726a2e12c27d311003abad784d94adc596a580d10a"
+      "compassverifier-3b": "8f1ebba28d0e27a1d18a27726a2e12c27d311003abad784d94adc596a580d10a",
+      "amadeus-7b": "77bbe40aed0b19304924c5019b5a9d6c6971e0f5614df8b83708af708d24813d"
     }
   },
   "modelos": {},
@@ -43,13 +45,13 @@
     "config/celulas.json": "db576ee510a14e28d2f6f86cd17f027b7a3c4f512f91c9c49d7113b2e7c4ef66",
     "config/criterios.json": "bd9e3c6addb4a9d251feaa4f1913b656ee9dff4e098f515f5a855c79ede42053",
     "config/equivalencia_habilidades.csv": "e9ddcbf7bf29411283e18df615b894e473832b04ec584b1f6e126e452e33863a",
-    "config/juizes_multijuiz.json": "44ba7cac3e6ed4efd160c26d1c21cef44b7bd26f60c12b215b8342388375bea2",
+    "config/juizes_multijuiz.json": "639ee8fd51f74e73e825cdb076eb08d79a0a2db8434a214c6ee714af747503a8",
     "config/protocolo.json": "1b1d5ed4eb368fabb69823de5a0ae7e651f9459703684a0a9f08ef33994e609b",
     "config/selecao_80.json": "7d6e685b138137045ad81b1920d74ae34a01650dbe4bd3b27707785718d40059",
     "dados/avaliacao_auto/geval.jsonl": "763da2c40d118d00b91566966fd7785a396b070c52979255ec25f7c88c18a69a",
-    "dados/avaliacao_auto/multijuiz.jsonl": "1f827ec8d346d2630745786963912686e6dd619fa737cbe23ca1b4dc7cff55fd",
-    "dados/avaliacao_auto/multijuiz_prompts.jsonl": "95d0b9660f4602215be154dc029741931804a1984a1914ba069e9e0601f75248",
-    "dados/avaliacao_auto/multijuiz_sanidade.jsonl": "d5593204c91bc3c4823a4f261a71d9a50c5ca5d9108d243e73778569df14d848",
+    "dados/avaliacao_auto/multijuiz.jsonl": "870d686493f3f3d416da822a1ac34c54fbfb7e9a9de054be5d203ad97d2ac358",
+    "dados/avaliacao_auto/multijuiz_prompts.jsonl": "64e911ae5ee9c9010087125dc0c8f113554985877d5eed724ce32c32a75ed6bf",
+    "dados/avaliacao_auto/multijuiz_sanidade.jsonl": "1cff0bd5adec00e1fabb9535c1f18e7a59eaf99ee2bd2bc046a029da2cd3ef46",
     "dados/geracoes/questoes.jsonl": "8dceaf46a469b93e1eb6d5af6f8606707b8632b109d358259888efd4a813b97d",
     "dados/geracoes/questoes_80.jsonl": "ccbe9b929d10754eb8dc2b199b3f8eda2b08c110e86d749411a99d987bd559ff",
     "modelo/ORIGEM.md": "99027b0393686c617890a0be078652c3ec5fac72ece673b44cb7c1a1cdaf69f1",
