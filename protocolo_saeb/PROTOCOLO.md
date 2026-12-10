@@ -238,16 +238,17 @@ dela, conferindo ids únicos, presença na origem, anos e total. Por célula: 14
 `11b_tabelas_protocolo.py`):
 
 <!-- gerado:juizes -->
-| Rótulo | Modelo no Ollama | Grupo | Par (base) | Família |
-|---|---|---|---|---|
-| gemma3-4b | `gemma3:4b` | genérico | gemma3 | gemma |
-| gaia-4b | `hf.co/mradermacher/Gemma-3-Gaia-PT-BR-4b-it-GGUF:Q4_K_M` | brasileiro | gemma3 | gemma |
-| qwen3.5-4b | `qwen3.5:4b` | genérico | qwen3.5 | qwen |
-| s5-nano | `hf.co/maritaca-ai/S5-nano-GGUF:Q4_K_M` | brasileiro | qwen3.5 | qwen |
-| qwen3-4b | `qwen3:4b` | genérico | qwen3 | qwen |
-| tucano2-3.7b | `tucano2-3.7b-instruct:q4_K_M` (criado por `make tucano2-gguf`) | brasileiro | qwen3 | qwen (arquitetura; tokenizador próprio) |
-| nemotron3-nano-4b | `nemotron-3-nano:4b` | genérico | — | nemotron (híbrido Mamba-2; dados sintéticos com Qwen) |
-| compassverifier-3b | `hf.co/mradermacher/CompassVerifier-3B-GGUF:Q4_K_M` | genérico | — | qwen (arquitetura qwen2; verificador de respostas) |
+| Rótulo | Modelo no Ollama | Camada | Grupo | Par (base) | Família |
+|---|---|---|---|---|---|
+| gemma3-4b | `gemma3:4b` | 4b | genérico | gemma3 | gemma |
+| gaia-4b | `hf.co/mradermacher/Gemma-3-Gaia-PT-BR-4b-it-GGUF:Q4_K_M` | 4b | brasileiro | gemma3 | gemma |
+| qwen3.5-4b | `qwen3.5:4b` | 4b | genérico | qwen3.5 | qwen |
+| s5-nano | `hf.co/maritaca-ai/S5-nano-GGUF:Q4_K_M` | 4b | brasileiro | qwen3.5 | qwen |
+| qwen3-4b | `qwen3:4b` | 4b | genérico | qwen3 | qwen |
+| tucano2-3.7b | `tucano2-3.7b-instruct:q4_K_M` (criado por `make tucano2-gguf`) | 4b | brasileiro | qwen3 | qwen (arquitetura; tokenizador próprio) |
+| nemotron3-nano-4b | `nemotron-3-nano:4b` | 4b | genérico | — | nemotron (híbrido Mamba-2; dados sintéticos com Qwen) |
+| compassverifier-3b | `hf.co/mradermacher/CompassVerifier-3B-GGUF:Q4_K_M` | 4b | genérico | — | qwen (arquitetura qwen2; verificador de respostas) |
+| amadeus-7b | `hf.co/mradermacher/Amadeus-Verbo-FI-Qwen2.5-7B-PT-BR-Instruct-GGUF:Q4_K_M` | 7b | brasileiro | — | qwen (Qwen2.5-7B-Instruct ajustado para PT-BR) |
 <!-- /gerado:juizes -->
 
 Nenhum juiz é o gerador (Qwen3-4B + LoRA), mas qwen3-4b, qwen3.5-4b e s5-nano são da família Qwen, o compassverifier-3b usa a arquitetura Qwen2, e o tucano2-3.7b
@@ -278,6 +279,7 @@ alternativas (`multijuiz_sanidade.jsonl`). A rodada continua mesmo se o juiz fal
 | tucano2-3.7b | 2 ✗ | 5 ✓ | 5 ✗ | 2 ✓ | 2/4 |
 | nemotron3-nano-4b | 5 ✓ | 5 ✓ | 5 ✗ | 5 ✗ | 2/4 |
 | compassverifier-3b | 2 ✗ | 5 ✓ | 1 ✓ | 2 ✓ | 3/4 |
+| amadeus-7b | 5 ✓ | 5 ✓ | 5 ✗ | 2 ✓ | 3/4 |
 <!-- /gerado:sondas -->
 
 Só o compassverifier-3b detecta o gabarito errado. gaia-4b, s5-nano, qwen3-4b e nemotron3-nano-4b também dão nota

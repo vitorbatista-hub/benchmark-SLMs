@@ -22,10 +22,10 @@ GRUPO = {"generico": "genérico", "brasileiro": "brasileiro"}
 
 
 def tabela_juizes(juizes):
-    linhas = ["| Rótulo | Modelo no Ollama | Grupo | Par (base) | Família |", "|---|---|---|---|---|"]
+    linhas = ["| Rótulo | Modelo no Ollama | Camada | Grupo | Par (base) | Família |", "|---|---|---|---|---|---|"]
     for j in juizes:
         modelo = f"`{j['modelo']}`" + (f" (criado por `make {j['preparo']}`)" if j.get("preparo") else "")
-        linhas.append(f"| {j['rotulo']} | {modelo} | {GRUPO[j['grupo']]} | {j['par'] or '—'} | {j['familia']} |")
+        linhas.append(f"| {j['rotulo']} | {modelo} | {j['camada']} | {GRUPO[j['grupo']]} | {j['par'] or '—'} | {j['familia']} |")
     return linhas
 
 

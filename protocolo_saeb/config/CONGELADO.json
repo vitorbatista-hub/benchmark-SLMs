@@ -1,9 +1,9 @@
 {
-  "congelado_em": "2026-12-08T12:51:12",
-  "commit_git": "f55d440935807c9490c294ea98300287b4d72055",
-  "arvore_git_limpa": true,
+  "congelado_em": "2026-12-09T11:44:12",
+  "commit_git": "34d8bf1a5ad5a5c845fb38f4182c588e4b471bc5",
+  "arvore_git_limpa": false,
   "python": "3.14.4",
-  "deepeval": "4.3.4",
+  "deepeval": "4.3.7",
   "llama_cpp": null,
   "juiz": {
     "modelo": "gpt-oss:20b",
@@ -16,9 +16,9 @@
   },
   "selo_multijuiz": {
     "arquivo": "dados/avaliacao_auto/multijuiz.jsonl",
-    "sha256": "33680dcc7578156b47489845e954ced2d36d47ed7ea6a64ba975bd0404a6a8d2",
+    "sha256": "1f827ec8d346d2630745786963912686e6dd619fa737cbe23ca1b4dc7cff55fd",
     "linhas_por_juiz": {
-      "compassverifier-3b": 476,
+      "compassverifier-3b": 480,
       "gaia-4b": 480,
       "gemma3-4b": 480,
       "nemotron3-nano-4b": 480,
@@ -47,8 +47,8 @@
     "config/protocolo.json": "1b1d5ed4eb368fabb69823de5a0ae7e651f9459703684a0a9f08ef33994e609b",
     "config/selecao_80.json": "7d6e685b138137045ad81b1920d74ae34a01650dbe4bd3b27707785718d40059",
     "dados/avaliacao_auto/geval.jsonl": "763da2c40d118d00b91566966fd7785a396b070c52979255ec25f7c88c18a69a",
-    "dados/avaliacao_auto/multijuiz.jsonl": "33680dcc7578156b47489845e954ced2d36d47ed7ea6a64ba975bd0404a6a8d2",
-    "dados/avaliacao_auto/multijuiz_prompts.jsonl": "6021cba0bfceb0f83994a9249e02f468b3414ff7728635b5d56d0f18e7f9792a",
+    "dados/avaliacao_auto/multijuiz.jsonl": "1f827ec8d346d2630745786963912686e6dd619fa737cbe23ca1b4dc7cff55fd",
+    "dados/avaliacao_auto/multijuiz_prompts.jsonl": "95d0b9660f4602215be154dc029741931804a1984a1914ba069e9e0601f75248",
     "dados/avaliacao_auto/multijuiz_sanidade.jsonl": "d5593204c91bc3c4823a4f261a71d9a50c5ca5d9108d243e73778569df14d848",
     "dados/geracoes/questoes.jsonl": "8dceaf46a469b93e1eb6d5af6f8606707b8632b109d358259888efd4a813b97d",
     "dados/geracoes/questoes_80.jsonl": "ccbe9b929d10754eb8dc2b199b3f8eda2b08c110e86d749411a99d987bd559ff",

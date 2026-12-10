@@ -85,7 +85,7 @@ def test_config_de_juizes_e_valido():
     rotulos = [j["rotulo"] for j in juizes]
     assert len(rotulos) == len(set(rotulos))
     for j in juizes:
-        assert {"rotulo", "modelo", "grupo", "par", "familia", "preparo"} <= set(j), j
+        assert {"rotulo", "modelo", "grupo", "par", "familia", "camada", "preparo"} <= set(j), j
         assert j["grupo"] in ("generico", "brasileiro") and j["rotulo"] and j["modelo"]
         assert "lora" not in j["modelo"].lower(), "o juiz nunca pode ser o gerador (Qwen3-4B + LoRA)"
         assert "|" not in "".join(str(v) for v in j.values() if v), "10_rodar_juizes.sh separa os campos com |"
@@ -106,6 +106,6 @@ def test_tabelas_do_protocolo_em_dia_e_com_juiz_novo():
     regerado = tabelas.substituir(tabelas.substituir(texto, "juizes", tabelas.tabela_juizes(juizes)),
                                   "sondas", tabelas.tabela_sondas(juizes, sanidade))
     assert regerado == texto, "rode 11b_tabelas_protocolo.py"
-    novo = {"rotulo": "novo-4b", "modelo": "x:4b", "grupo": "brasileiro", "par": None, "familia": "y", "preparo": None}
+    novo = {"rotulo": "novo-4b", "modelo": "x:4b", "grupo": "brasileiro", "par": None, "familia": "y", "camada": "4b", "preparo": None}
     assert any("novo-4b" in l and "ainda não rodou" in l for l in tabelas.tabela_sondas(juizes + [novo], sanidade))
-    assert any(l.startswith("| novo-4b | `x:4b` | brasileiro | — |") for l in tabelas.tabela_juizes([novo]))
+    assert any(l.startswith("| novo-4b | `x:4b` | 4b | brasileiro | — |") for l in tabelas.tabela_juizes([novo]))

@@ -8,6 +8,7 @@
       "grupo": "brasileiro",
       "par": "gemma3",
       "digest": "1145d33a911c6ab510127b711af621e7c302a061ae2acbd43c58eb119b7d388b",
+      "camada": "4b",
       "pares_avaliados": 480,
       "sondas_passou": "2/4",
       "segundos_medio": 6.2,
@@ -79,6 +80,7 @@
       "grupo": "generico",
       "par": "gemma3",
       "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+      "camada": "4b",
       "pares_avaliados": 480,
       "sondas_passou": "3/4",
       "segundos_medio": 7.4,
@@ -150,6 +152,7 @@
       "grupo": "brasileiro",
       "par": "qwen3",
       "digest": "9ac2cce2634859de58cd3d797cac2588c52120b76b9948c0c11c98654f0f28de",
+      "camada": "4b",
       "pares_avaliados": 480,
       "sondas_passou": "2/4",
       "segundos_medio": 3.6,
@@ -221,6 +224,7 @@
       "grupo": "generico",
       "par": "qwen3",
       "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+      "camada": "4b",
       "pares_avaliados": 480,
       "sondas_passou": "2/4",
       "segundos_medio": 7.5,
@@ -292,6 +296,7 @@
       "grupo": "brasileiro",
       "par": "qwen3.5",
       "digest": "a8bddc17437f9b5e9c53672dd2b1c84c0b2196e842f849b989299a678aaadb48",
+      "camada": "4b",
       "pares_avaliados": 480,
       "sondas_passou": "2/4",
       "segundos_medio": 10.3,
@@ -363,6 +368,7 @@
       "grupo": "generico",
       "par": "qwen3.5",
       "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+      "camada": "4b",
       "pares_avaliados": 480,
       "sondas_passou": "3/4",
       "segundos_medio": 10.1,
@@ -429,24 +435,97 @@
         }
       }
     },
+    "amadeus-7b": {
+      "juiz": "hf.co/mradermacher/Amadeus-Verbo-FI-Qwen2.5-7B-PT-BR-Instruct-GGUF:Q4_K_M",
+      "grupo": "brasileiro",
+      "par": null,
+      "digest": "77bbe40aed0b19304924c5019b5a9d6c6971e0f5614df8b83708af708d24813d",
+      "camada": "7b",
+      "pares_avaliados": 480,
+      "sondas_passou": "3/4",
+      "segundos_medio": 11.2,
+      "criterios": {
+        "resolucao_correta": {
+          "n": 80,
+          "aprovacao": 0.388,
+          "ic95": [
+            28.8,
+            49.7
+          ],
+          "nota_media": 3.16,
+          "ac1_com_referencia": 0.208
+        },
+        "gabarito_coerente": {
+          "n": 80,
+          "aprovacao": 0.65,
+          "ic95": [
+            54.1,
+            74.5
+          ],
+          "nota_media": 3.95,
+          "ac1_com_referencia": 0.784
+        },
+        "resposta_unica": {
+          "n": 80,
+          "aprovacao": 0.05,
+          "ic95": [
+            2.0,
+            12.2
+          ],
+          "nota_media": 2.06,
+          "ac1_com_referencia": -0.333
+        },
+        "dados_suficientes": {
+          "n": 80,
+          "aprovacao": 0.6,
+          "ic95": [
+            49.0,
+            70.0
+          ],
+          "nota_media": 3.77,
+          "ac1_com_referencia": 0.495
+        },
+        "aderencia_ano_habilidade": {
+          "n": 80,
+          "aprovacao": 0.775,
+          "ic95": [
+            67.2,
+            85.3
+          ],
+          "nota_media": 4.3,
+          "ac1_com_referencia": 0.684
+        },
+        "intencao_uso": {
+          "n": 80,
+          "aprovacao": 0.812,
+          "ic95": [
+            71.3,
+            88.3
+          ],
+          "nota_media": 4.45,
+          "ac1_com_referencia": 0.65
+        }
+      }
+    },
     "compassverifier-3b": {
       "juiz": "hf.co/mradermacher/CompassVerifier-3B-GGUF:Q4_K_M",
       "grupo": "generico",
       "par": null,
       "digest": "8f1ebba28d0e27a1d18a27726a2e12c27d311003abad784d94adc596a580d10a",
-      "pares_avaliados": 476,
+      "camada": "4b",
+      "pares_avaliados": 480,
       "sondas_passou": "3/4",
-      "segundos_medio": 3.4,
+      "segundos_medio": 3.7,
       "criterios": {
         "resolucao_correta": {
-          "n": 79,
-          "aprovacao": 0.494,
+          "n": 80,
+          "aprovacao": 0.487,
           "ic95": [
-            38.6,
-            60.2
+            38.1,
+            59.5
           ],
-          "nota_media": 3.33,
-          "ac1_com_referencia": 0.392
+          "nota_media": 3.3,
+          "ac1_com_referencia": 0.375
         },
         "gabarito_coerente": {
           "n": 80,
@@ -459,14 +538,14 @@
           "ac1_com_referencia": 0.796
         },
         "resposta_unica": {
-          "n": 78,
-          "aprovacao": 0.795,
+          "n": 80,
+          "aprovacao": 0.787,
           "ic95": [
-            69.2,
-            87.0
+            68.6,
+            86.3
           ],
-          "nota_media": 4.21,
-          "ac1_com_referencia": 0.751
+          "nota_media": 4.17,
+          "ac1_com_referencia": 0.755
         },
         "dados_suficientes": {
           "n": 80,
@@ -489,14 +568,14 @@
           "ac1_com_referencia": 0.495
         },
         "intencao_uso": {
-          "n": 79,
-          "aprovacao": 0.759,
+          "n": 80,
+          "aprovacao": 0.762,
           "ic95": [
-            65.5,
-            84.0
+            65.9,
+            84.2
           ],
-          "nota_media": 4.08,
-          "ac1_com_referencia": 0.828
+          "nota_media": 4.09,
+          "ac1_com_referencia": 0.808
         }
       }
     },
@@ -505,6 +584,7 @@
       "grupo": "generico",
       "par": null,
       "digest": "d94b6dfae26d340fd16599d8cd5301945bb42b6bd7a7c70f2078559562f60cbe",
+      "camada": "4b",
       "pares_avaliados": 480,
       "sondas_passou": "2/4",
       "segundos_medio": 6.1,
@@ -576,6 +656,7 @@
       "grupo": "referencia",
       "par": null,
       "digest": null,
+      "camada": "referência",
       "pares_avaliados": 480,
       "sondas_passou": null,
       "segundos_medio": null,
@@ -862,11 +943,38 @@
     }
   },
   "concordancia_todos": {
-    "resolucao_correta": 0.681,
-    "gabarito_coerente": 0.801,
-    "resposta_unica": 0.48,
-    "dados_suficientes": 0.547,
-    "aderencia_ano_habilidade": 0.601,
-    "intencao_uso": 0.725
+    "4b": {
+      "juizes": [
+        "gaia-4b",
+        "gemma3-4b",
+        "tucano2-3.7b",
+        "qwen3-4b",
+        "s5-nano",
+        "qwen3.5-4b",
+        "compassverifier-3b",
+        "nemotron3-nano-4b"
+      ],
+      "ac1": {
+        "resolucao_correta": 0.682,
+        "gabarito_coerente": 0.801,
+        "resposta_unica": 0.481,
+        "dados_suficientes": 0.547,
+        "aderencia_ano_habilidade": 0.601,
+        "intencao_uso": 0.72
+      }
+    },
+    "7b": {
+      "juizes": [
+        "amadeus-7b"
+      ],
+      "ac1": {
+        "resolucao_correta": null,
+        "gabarito_coerente": null,
+        "resposta_unica": null,
+        "dados_suficientes": null,
+        "aderencia_ano_habilidade": null,
+        "intencao_uso": null
+      }
+    }
   }
 }

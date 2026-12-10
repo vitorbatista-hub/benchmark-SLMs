@@ -1,15 +1,16 @@
 {
   "nota": "Juízes da etapa multijuiz (PROTOCOLO.md §10). Fonte única: 10_rodar_juizes.sh, 11b_tabelas_protocolo.py, os testes e a skill verificar-pendencias leem daqui. grupo: generico ou brasileiro. par: modelo base compartilhado com um juiz do outro grupo (null se não houver). familia: família do modelo base, para declarar viés (o gerador é Qwen). preparo: alvo do Makefile que cria o modelo no Ollama quando não dá para baixá-lo com ollama pull (null se dá).",
-  "porte": "~4B",
+  "camadas": "camada = faixa de porte (4b ou 7b). Mesmos critérios, prompts e sondas para todos; juízes de camadas diferentes não são comparados entre si, mas todos entram na análise.",
   "quantizacao": "Q4_K_M",
   "juizes": [
-    {"rotulo": "gemma3-4b", "modelo": "gemma3:4b", "grupo": "generico", "par": "gemma3", "familia": "gemma", "preparo": null},
-    {"rotulo": "gaia-4b", "modelo": "hf.co/mradermacher/Gemma-3-Gaia-PT-BR-4b-it-GGUF:Q4_K_M", "grupo": "brasileiro", "par": "gemma3", "familia": "gemma", "preparo": null},
-    {"rotulo": "qwen3.5-4b", "modelo": "qwen3.5:4b", "grupo": "generico", "par": "qwen3.5", "familia": "qwen", "preparo": null},
-    {"rotulo": "s5-nano", "modelo": "hf.co/maritaca-ai/S5-nano-GGUF:Q4_K_M", "grupo": "brasileiro", "par": "qwen3.5", "familia": "qwen", "preparo": null},
-    {"rotulo": "qwen3-4b", "modelo": "qwen3:4b", "grupo": "generico", "par": "qwen3", "familia": "qwen", "preparo": null},
-    {"rotulo": "tucano2-3.7b", "modelo": "tucano2-3.7b-instruct:q4_K_M", "grupo": "brasileiro", "par": "qwen3", "familia": "qwen (arquitetura; tokenizador próprio)", "preparo": "tucano2-gguf"},
-    {"rotulo": "nemotron3-nano-4b", "modelo": "nemotron-3-nano:4b", "grupo": "generico", "par": null, "familia": "nemotron (híbrido Mamba-2; dados sintéticos com Qwen)", "preparo": null},
-    {"rotulo": "compassverifier-3b", "modelo": "hf.co/mradermacher/CompassVerifier-3B-GGUF:Q4_K_M", "grupo": "generico", "par": null, "familia": "qwen (arquitetura qwen2; verificador de respostas)", "preparo": null}
+    {"rotulo": "gemma3-4b", "modelo": "gemma3:4b", "grupo": "generico", "par": "gemma3", "familia": "gemma", "camada": "4b", "preparo": null},
+    {"rotulo": "gaia-4b", "modelo": "hf.co/mradermacher/Gemma-3-Gaia-PT-BR-4b-it-GGUF:Q4_K_M", "grupo": "brasileiro", "par": "gemma3", "familia": "gemma", "camada": "4b", "preparo": null},
+    {"rotulo": "qwen3.5-4b", "modelo": "qwen3.5:4b", "grupo": "generico", "par": "qwen3.5", "familia": "qwen", "camada": "4b", "preparo": null},
+    {"rotulo": "s5-nano", "modelo": "hf.co/maritaca-ai/S5-nano-GGUF:Q4_K_M", "grupo": "brasileiro", "par": "qwen3.5", "familia": "qwen", "camada": "4b", "preparo": null},
+    {"rotulo": "qwen3-4b", "modelo": "qwen3:4b", "grupo": "generico", "par": "qwen3", "familia": "qwen", "camada": "4b", "preparo": null},
+    {"rotulo": "tucano2-3.7b", "modelo": "tucano2-3.7b-instruct:q4_K_M", "grupo": "brasileiro", "par": "qwen3", "familia": "qwen (arquitetura; tokenizador próprio)", "camada": "4b", "preparo": "tucano2-gguf"},
+    {"rotulo": "nemotron3-nano-4b", "modelo": "nemotron-3-nano:4b", "grupo": "generico", "par": null, "familia": "nemotron (híbrido Mamba-2; dados sintéticos com Qwen)", "camada": "4b", "preparo": null},
+    {"rotulo": "compassverifier-3b", "modelo": "hf.co/mradermacher/CompassVerifier-3B-GGUF:Q4_K_M", "grupo": "generico", "par": null, "familia": "qwen (arquitetura qwen2; verificador de respostas)", "camada": "4b", "preparo": null},
+    {"rotulo": "amadeus-7b", "modelo": "hf.co/mradermacher/Amadeus-Verbo-FI-Qwen2.5-7B-PT-BR-Instruct-GGUF:Q4_K_M", "grupo": "brasileiro", "par": null, "familia": "qwen (Qwen2.5-7B-Instruct ajustado para PT-BR)", "camada": "7b", "preparo": null}
   ]
 }

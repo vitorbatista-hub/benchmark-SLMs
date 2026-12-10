@@ -1,10 +1,12 @@
-"""Análise do G-Eval com vários juízes (~4B): genéricos × brasileiros, nas 80 questões finais.
+"""Análise do G-Eval com vários juízes (camadas de porte 4b e 7b): genéricos × brasileiros, nas 80 questões finais.
 
 Entradas: dados/avaliacao_auto/multijuiz.jsonl e multijuiz_sanidade.jsonl (10_deepeval_multijuiz.py) e, como
 referência, as notas do gpt-oss:20b em geval.jsonl (versão saeb4). Saídas: resultados/multijuiz.json e .md.
 
 Por juiz: sondas de sanidade, cobertura, tempo, taxa de aprovação (nota >= 4) por critério com IC de Wilson.
 Concordância (aprovado/reprovado), por critério: AC1 de Gwet de cada juiz com a referência e entre todos os juízes.
+Camadas de porte (config/juizes_multijuiz.json): a concordância entre juízes é calculada dentro de cada camada;
+juízes de camadas diferentes não são comparados entre si, mas todos entram nas tabelas.
 Pares (mesmo modelo base, genérico × brasileiro): AC1 entre os dois e diferença na taxa de aprovação, com IC
 bootstrap pareado por questão e p corrigido por Holm entre os critérios.
 Só biblioteca padrão.
@@ -22,6 +24,7 @@ _spec.loader.exec_module(analisar)
 
 ENTRADA = DADOS / "avaliacao_auto" / "multijuiz.jsonl"
 SANIDADE = DADOS / "avaliacao_auto" / "multijuiz_sanidade.jsonl"
+CONFIG = RAIZ / "config" / "juizes_multijuiz.json"
 QUESTOES_80 = DADOS / "geracoes" / "questoes_80.jsonl"
 REFERENCIA = "gpt-oss-20b"
 SAIDA = RAIZ / "resultados"
@@ -41,7 +44,10 @@ def carregar():
     for (item, criterio), r in notas_do_juiz(ler_jsonl(DADOS / "avaliacao_auto" / "geval.jsonl")).items():
         if item in conjunto and criterio in IDS_CRITERIOS:
             notas[REFERENCIA][(item, criterio)] = r["nota_1a5"]
-    meta[REFERENCIA] = {"juiz": "gpt-oss:20b", "grupo": "referencia", "par": None, "digest": None}
+    camadas = {j["rotulo"]: j["camada"] for j in json.loads(CONFIG.read_text(encoding="utf-8"))["juizes"]}
+    for rot in meta:
+        meta[rot]["camada"] = camadas.get(rot, "?")
+    meta[REFERENCIA] = {"juiz": "gpt-oss:20b", "grupo": "referencia", "par": None, "digest": None, "camada": "referência"}
     sanidade = defaultdict(list)
     for r in ler_jsonl(SANIDADE):
         sanidade[r["rotulo"]].append(r["passou"])
@@ -82,9 +88,12 @@ def main():
                               "segundos_medio": round(mean(segundos[rot]), 1) if segundos[rot] else None,
                               "criterios": por_criterio}
 
-    for c in IDS_CRITERIOS:
-        itens = [[v for v in (aprovado(notas, r, i, c) for r in juizes) if v is not None] for i in ids]
-        out["concordancia_todos"][c] = analisar.ac1_multi(itens)
+    for camada in sorted({meta[r]["camada"] for r in juizes}):
+        membros = [r for r in juizes if meta[r]["camada"] == camada]
+        out["concordancia_todos"][camada] = {"juizes": membros, "ac1": {}}
+        for c in IDS_CRITERIOS:
+            itens = [[v for v in (aprovado(notas, r, i, c) for r in membros) if v is not None] for i in ids]
+            out["concordancia_todos"][camada]["ac1"][c] = analisar.ac1_multi(itens) if len(membros) > 1 else None
 
     grupos = defaultdict(dict)
     for r in juizes:
@@ -123,10 +132,10 @@ def pct(x):
 
 def relatorio(o):
     linhas = [f"# G-Eval com vários juízes ({o['n_questoes']} questões)", "",
-              f"Aprovado = nota ≥ {o['limiar_aprovacao']}. Referência: {o['referencia']} (juiz do protocolo, não é de ~4B).", "",
-              "## Juízes", "", "| Juiz | Grupo | Par | Sondas | Pares avaliados | s/chamada |", "|---|---|---|---|---|---|"]
+              f"Aprovado = nota ≥ {o['limiar_aprovacao']}. Referência: {o['referencia']} (juiz do protocolo, de outro porte).", "",
+              "## Juízes", "", "| Juiz | Camada | Grupo | Par | Sondas | Pares avaliados | s/chamada |", "|---|---|---|---|---|---|---|"]
     for r, j in o["juizes"].items():
-        linhas.append(f"| {r} | {j['grupo']} | {j['par'] or '—'} | {j['sondas_passou'] or '—'} | {j['pares_avaliados']} | {j['segundos_medio'] or '—'} |")
+        linhas.append(f"| {r} | {j['camada']} | {j['grupo']} | {j['par'] or '—'} | {j['sondas_passou'] or '—'} | {j['pares_avaliados']} | {j['segundos_medio'] or '—'} |")
     linhas += ["", "## Taxa de aprovação por critério", "",
                "| Juiz | " + " | ".join(IDS_CRITERIOS) + " |", "|---|" + "---|" * len(IDS_CRITERIOS)]
     for r, j in o["juizes"].items():
@@ -136,7 +145,10 @@ def relatorio(o):
     for r, j in o["juizes"].items():
         if r != o["referencia"]:
             linhas.append(f"| {r} | " + " | ".join(str(j["criterios"][c]["ac1_com_referencia"] if j["criterios"][c]["ac1_com_referencia"] is not None else "—") for c in IDS_CRITERIOS) + " |")
-    linhas += ["", "AC1 entre todos os juízes de ~4B: " + ", ".join(f"{c} {v}" for c, v in o["concordancia_todos"].items()), ""]
+    linhas += ["", "AC1 entre os juízes de cada camada (camadas não são comparadas entre si):", ""]
+    for camada, d in o["concordancia_todos"].items():
+        linhas.append(f"- {camada} ({', '.join(d['juizes'])}): " + (", ".join(f"{c} {v}" for c, v in d["ac1"].items()) if len(d["juizes"]) > 1 else "só um juiz, sem AC1 entre juízes"))
+    linhas.append("")
     for par, p in o["pares"].items():
         linhas += [f"## Par {par}: {p['generico']} × {p['brasileiro']}", "",
                    "| Critério | AC1 entre o par | Aprovação (brasileiro − genérico) | IC 95% | p (Holm) |", "|---|---|---|---|---|"]
