@@ -33,3 +33,7 @@ logs/*.jsonl
 # Scripts locais soltos na raiz (não afeta subprojetos como protocolo_saeb/scripts)
 /scripts/
 .pytest_cache/
+
+# Quarentena de limpeza e cache do DeepEval
+_to_delete/
+.deepeval/
