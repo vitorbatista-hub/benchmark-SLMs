@@ -292,3 +292,14 @@ def test_catalogo_corte_leve_tem_17_ativos() -> None:
     ]
     assert len(corte2) == 7
     assert all(v["Corte"] == "C4-C6+C8" for v in corte2)
+
+
+def test_migrar_legado_preserva_quadro_principal(tmp_path: Path) -> None:
+    resultados = tmp_path / "resultados"
+    resultados.mkdir()
+    quadro = resultados / "quadro_principal.json"
+    quadro.write_text('{"quadro_principal": []}', encoding="utf-8")
+
+    assert migrar_resultados_legados(resultados) == []
+    assert quadro.exists()
+    assert carregar_resultados(resultados) == []

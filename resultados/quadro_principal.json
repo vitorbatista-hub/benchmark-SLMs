@@ -1,6 +1,6 @@
 {
   "schema": "benchmark_slms.quadro_principal.v1",
-  "gerado_em": "2026-09-27T02:47:32.109368+00:00",
+  "gerado_em": "2026-12-10T00:51:25.619623+00:00",
   "quadro_principal": [
     {
       "modelo": "BafS/gemma-2-2b-it-Q4_K_M-GGUF",
@@ -3615,121 +3615,6 @@
       "ram_pico_mb": 265.472656
     },
     {
-      "modelo": "desconhecido",
-      "perfil": null,
-      "n_execucoes": 23,
-      "seeds": [],
-      "utilizaveis": {
-        "numerador": 0,
-        "denominador": 23,
-        "ponto": 0.0,
-        "ic95": [
-          0.0,
-          0.143117
-        ],
-        "formato": "0.0% [0.0–14.3]",
-        "unidade_analise": "execucao"
-      },
-      "json": {
-        "numerador": 0,
-        "denominador": 23,
-        "ponto": 0.0,
-        "ic95": [
-          0.0,
-          0.143117
-        ],
-        "formato": "0.0% [0.0–14.3]",
-        "unidade_analise": "execucao"
-      },
-      "gabarito": {
-        "numerador": 0,
-        "denominador": 23,
-        "ponto": 0.0,
-        "ic95": [
-          0.0,
-          0.143117
-        ],
-        "formato": "0.0% [0.0–14.3]",
-        "unidade_analise": "execucao"
-      },
-      "estaveis": {
-        "numerador": 1,
-        "denominador": 1,
-        "ponto": 1.0,
-        "ic95": [
-          0.206549,
-          1.0
-        ],
-        "formato": "100.0% [20.7–100.0]",
-        "unidade_analise": "execucao"
-      },
-      "tps": {
-        "n": 0,
-        "mediana": null,
-        "iqr": null,
-        "p25": null,
-        "p75": null,
-        "p95": null,
-        "p99": null,
-        "max": null,
-        "media": null,
-        "ic95_mediana": {
-          "n": 0,
-          "mediana": null,
-          "ic95": [
-            null,
-            null
-          ],
-          "formato": null,
-          "nota": "n<5 — IC da mediana omitido"
-        }
-      },
-      "ttft": {
-        "n": 0,
-        "mediana": null,
-        "iqr": null,
-        "p25": null,
-        "p75": null,
-        "p95": null,
-        "p99": null,
-        "max": null,
-        "media": null,
-        "ic95_mediana": {
-          "n": 0,
-          "mediana": null,
-          "ic95": [
-            null,
-            null
-          ],
-          "formato": null,
-          "nota": "n<5 — IC da mediana omitido"
-        }
-      },
-      "ram_pico": {
-        "n": 0,
-        "mediana": null,
-        "iqr": null,
-        "p25": null,
-        "p75": null,
-        "p95": null,
-        "p99": null,
-        "max": null,
-        "media": null
-      },
-      "contagem_falhas": {},
-      "utilizaveis_fmt": "0.0% [0.0–14.3]",
-      "json_fmt": "0.0% [0.0–14.3]",
-      "gabarito_fmt": "0.0% [0.0–14.3]",
-      "estaveis_fmt": "100.0% [20.7–100.0]",
-      "tps_mediana": null,
-      "tps_media": null,
-      "tps_p95": null,
-      "ttft_mediana": null,
-      "ttft_media": null,
-      "ttft_p95": null,
-      "ram_pico_mb": null
-    },
-    {
       "modelo": "eltonsarmanho/qwen3-1.7b-questoes-matematica",
       "perfil": "balanceado",
       "n_execucoes": 10,
@@ -4509,6 +4394,6 @@
   "unidade_analise": "execucao",
   "unidade_linha": "modelo × perfil",
   "nota": "Utilizável = JSON ∧ gabarito estrutural ∧ codigo_falha=ok. Gabarito é consistência interna (proxy até GT curado em M8). Proporções: Wilson IC95% sobre rodadas/seeds; TPS/TTFT: mediana+IQR+p95 e bootstrap IC95% da mediana. Não ranquear modelos quando ICs de utilizáveis se sobrepõem.",
-  "total_linhas": 35,
-  "total_modelos": 18
+  "total_linhas": 34,
+  "total_modelos": 17
 }

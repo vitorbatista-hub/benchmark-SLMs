@@ -61,6 +61,9 @@ def migrar_resultados_legados(resultados_dir: Path | str) -> list[Path]:
 
     movidos: list[Path] = []
     for legado in sorted(p for p in pasta.glob("*.json") if p.is_file()):
+        # relatório agregado (salvar_quadro_principal), não é resultado de execução
+        if legado.name == "quadro_principal.json":
+            continue
         destino_dir = pasta / legado.stem
         destino_dir.mkdir(parents=True, exist_ok=True)
         destino = destino_dir / f"execucao_{_proxima_execucao(destino_dir)}.json"
