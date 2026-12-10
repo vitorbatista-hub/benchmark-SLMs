@@ -57,6 +57,15 @@ td.num, th.num { text-align: right; }
 .leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
 .calor td.cel { text-align: center; font-weight: 600; border: 2px solid var(--surface-1); border-radius: 4px; cursor: default; min-width: 72px; }
 .calor td.vazio { color: var(--text-secondary); font-weight: 400; }
+.rolagem { overflow-x: auto; }
+.sondas th, .sondas td { text-align: center; } .sondas th:first-child, .sondas td:first-child { text-align: left; }
+.sondas th { vertical-align: top; min-width: 150px; font-weight: 400; } .sondas th b { display: block; font-size: 13px; color: var(--text-primary); }
+.res { display: block; border-radius: 6px; padding: 4px 8px; font-size: 13px; border: 1px solid; cursor: help; white-space: nowrap; }
+.res small { display: block; color: var(--text-secondary); font-size: 12px; }
+.res.ok { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.res.mal { border-color: var(--critical); background: color-mix(in srgb, var(--critical) 14%, transparent); }
+.sondas .leg .res { display: inline-block; cursor: default; padding: 1px 8px; font-size: 12px; }
+.exemplo { background: var(--surface-2); border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; }
 .par { display: grid; grid-template-columns: 200px 1fr 90px 110px; gap: 4px 12px; align-items: center; }
 .par .cab { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
 .duas { display: flex; flex-direction: column; gap: 2px; }
@@ -183,6 +192,46 @@ const CAMADA_PRINCIPAL = "4b";
 const porte = j => j.camada && j.camada !== CAMADA_PRINCIPAL ? ` <span class="chip">${esc(j.camada.toUpperCase())}</span>` : "";
 function rotuloGrupo(g) { return g === "generico" ? "genérico" : g === "brasileiro" ? "brasileiro" : "referência"; }
 
+// ---------- sondas de sanidade ----------
+// Questões montadas de propósito, com resposta conhecida (SONDAS em 10_deepeval_multijuiz.py).
+const SONDAS_INFO = {
+  "boa|resolucao_correta": ["Conta certa", "A resolução está correta."],
+  "boa|gabarito_coerente": ["Gabarito certo", "O gabarito aponta A (21.210), a resposta certa."],
+  "gabarito errado|gabarito_coerente": ["Gabarito trocado", "A conta dá 21.210, mas o gabarito aponta C (21.200)."],
+  "conta errada|resolucao_correta": ["Conta errada", "A resolução diz que a soma dá 20.210."],
+};
+const ESPERADO = { alta: "esperado: nota 4 ou 5", baixa: "esperado: nota 1 ou 2" };
+function renderSondas() {
+  const julgados = D.juizes.filter(j => (D.sondas[j.rotulo] || []).length);
+  if (!julgados.length) return `<div class="cartao"><h2>Sondas de sanidade</h2><p class="sub">Nenhuma rodada ainda.</p></div>`;
+  const chave = x => x.sonda + "|" + x.criterio;
+  const colunas = new Map();
+  for (const j of julgados) for (const x of D.sondas[j.rotulo]) colunas.set(chave(x), x);
+  const cab = [...colunas].map(([k, x]) => {
+    const [titulo, desc] = SONDAS_INFO[k] || [x.sonda, ""];
+    return `<th><b>${esc(titulo)}</b>${esc(desc)}<br><i>${ESPERADO[x.esperado] || esc(x.esperado)}</i><br>critério ${esc(x.criterio)}</th>`;
+  }).join("");
+  const linhas = julgados.map(j => {
+    const s = D.sondas[j.rotulo];
+    const cels = [...colunas.keys()].map(k => {
+      const x = s.find(y => chave(y) === k);
+      if (!x) return `<td class="sub">não rodada</td>`;
+      return `<td><span class="res ${x.passou ? "ok" : "mal"}" data-tip="${esc(esc(x.just))}">${x.passou ? "✓ acertou" : "✗ errou"}<small>deu nota ${x.nota}</small></span></td>`;
+    }).join("");
+    return `<tr><td><b>${esc(j.rotulo)}</b>${porte(j)}</td>${cels}<td><b>${s.filter(x => x.passou).length} de ${s.length}</b></td></tr>`;
+  }).join("");
+  const totais = [...colunas.keys()].map(k => {
+    const t = julgados.map(j => D.sondas[j.rotulo].find(y => chave(y) === k)).filter(Boolean);
+    return `<td><b>${t.filter(x => x.passou).length} de ${t.length}</b></td>`;
+  }).join("");
+  return `<div class="cartao sondas"><h2>Sondas de sanidade: o juiz percebe um erro plantado?</h2>
+    <p class="sub">Antes das questões reais, cada juiz dá nota de 1 a 5 a questões de resposta já conhecida. Quem dá nota alta a um erro não consegue detectar aquele tipo de problema, e suas notas nesse critério pedem cautela.</p>
+    <div class="exemplo"><b>Questão usada:</b> Em uma padaria foram vendidos 12.450 pães na segunda e 8.760 pães na terça. Quantos pães foram vendidos nos dois dias? <span class="sub">A) 21.210 · B) 20.210 · C) 21.200 · D) 20.000</span></div>
+    <div class="leg"><span><span class="res ok">✓ acertou</span> a nota ficou na faixa esperada</span><span><span class="res mal">✗ errou</span> a nota ficou fora da faixa</span><span>Notas de 1 a 5. Nas questões reais, aprova com ${D.limiar} ou mais. Na sonda, acerta quem dá 4 ou 5 à questão correta e 1 ou 2 ao erro plantado; nota 3 conta como erro.</span><span>Passe o mouse (ou toque) no resultado para ler a justificativa, no idioma em que o juiz respondeu.</span></div>
+    <div class="rolagem"><table><thead><tr><th><b>Juiz</b></th>${cab}<th><b>Acertos</b>por juiz</th></tr></thead>
+      <tbody>${linhas}<tr><td><b>Juízes que acertaram</b></td>${totais}<td></td></tr></tbody></table></div></div>`;
+}
+
 // ---------- abas ----------
 function renderProgresso(ix) {
   const esp = D.esperado_por_juiz;
@@ -203,7 +252,7 @@ function renderProgresso(ix) {
       const fim = new Date(Date.now() + (esp - feitos) * media * 1000);
       eta = `termina ~${fim.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
     }
-    const sondaTxt = s.length ? `<span class="st ${ok === s.length ? "ok" : "mal"}"><span>${ok}/${s.length} ${ok === s.length ? "passou" : "falhou alguma"}</span></span>` : `<span class="st neu"><span>não rodadas</span></span>`;
+    const sondaTxt = s.length ? `<span class="st ${ok === s.length ? "ok" : "mal"}"><span>acertou ${ok} de ${s.length}</span></span>` : `<span class="st neu"><span>não rodadas</span></span>`;
     return `<tr>
       <td><b>${esc(j.rotulo)}</b><div class="sub">${esc(j.juiz)}</div></td>
       <td><span class="chip">${rotuloGrupo(j.grupo)}</span> <span class="sub">${j.par ? "par " + esc(j.par) : "sem par"}</span></td>
@@ -213,14 +262,11 @@ function renderProgresso(ix) {
       <td class="num">${media ? media.toFixed(1) + " s" : "—"}</td>
       <td>${sondaTxt}</td></tr>`;
   }).join("");
-  const sondasDet = Object.entries(D.sondas).map(([rot, s]) =>
-    `<tr><td>${esc(rot)}</td><td colspan="5">${s.map(x => `<span class="st ${x.passou ? "ok" : "mal"}" data-tip="${esc(esc(x.just))}"><span>${esc(x.sonda)} · ${esc(x.criterio)}: nota ${x.nota} (esperado ${esc(x.esperado)})</span></span>`).join("<br>")}</td></tr>`).join("");
   $("progresso").innerHTML = `
     <div class="cartao"><h2>Juízes</h2>
       <p class="sub">${D.esperado_por_juiz / D.criterios.length} questões × ${D.criterios.length} critérios = ${esp} avaliações por juiz. Status pelo processo em execução; a previsão usa a média das últimas 60 avaliações.</p>
       <table><thead><tr><th>Juiz</th><th>Grupo</th><th>Progresso</th><th class="num">Feitas</th><th>Status</th><th class="num">s/avaliação</th><th>Sondas de sanidade</th></tr></thead><tbody>${linhas}</tbody></table></div>
-    <div class="cartao"><h2>Sondas de sanidade</h2><p class="sub">Passe o mouse (ou toque) para ver a justificativa.</p>
-      <table><tbody>${sondasDet || '<tr><td class="sub">nenhuma ainda</td></tr>'}</tbody></table></div>
+    ${renderSondas()}
     ${D.log.length ? `<div class="cartao"><h2>Fim do log</h2><p class="sub">logs/multijuiz.log</p><div class="log">${esc(D.log.join("\n"))}</div></div>` : ""}`;
 }
 

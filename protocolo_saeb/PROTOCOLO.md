@@ -320,8 +320,11 @@ porte comparável ao dos outros (~4B), nunca o gerador.
 - Viés de família Qwen em três juízes (e arquitetura Qwen no Tucano 2 e no compassverifier-3b); o gerador também é Qwen.
 - Nenhum juiz passou em todas as sondas; quatro não discriminam conta errada.
 - O compassverifier-3b tem 4 pares ausentes por tempo limite.
-- O template do G-Eval do DeepEval é em inglês; só os passos e a questão estão em português, e as justificativas saem
-  em inglês. Isso pode desfavorecer os juízes brasileiros.
+- O template do G-Eval do DeepEval é em inglês; só os passos e a questão estão em português. O idioma das justificativas
+  varia por juiz: gaia-4b, tucano2-3.7b e amadeus-7b respondem em português, e o s5-nano quase sempre; gemma3-4b,
+  qwen3-4b, nemotron3-nano-4b e compassverifier-3b respondem em inglês (o nemotron, com raras exceções); o qwen3.5-4b
+  alterna entre os dois (identificação por contagem automática de palavras, aproximada). O template em inglês pode
+  desfavorecer os juízes brasileiros.
 - O Tucano 2 roda numa conversão feita aqui; a tokenização foi conferida, mas não as saídas do modelo contra o original.
 - Q4_K_M em todos: a quantização pode afetar juízes de forma diferente.
 - 80 questões escolhidas por curadoria, não por sorteio; sem inferência por célula.
