@@ -1,6 +1,6 @@
 """Gera as questões de cada célula (n em config/celulas.json; 40 por ano) (ano x habilidade de operação, config/celulas.json) com o modelo servido por llama-server.
 
-Uma chamada por questão, com o prompt de produção do app (app/cliente_llama_server.py).
+Uma chamada por questão, com o prompt de produção do app (modelo/cliente_llama_server.py).
 Determinístico dado o config: seed, dificuldade e slot (subtema/tipo/contexto) dependem só da célula e do índice.
 Retoma de onde parou (pula item_id já gravado).
 
