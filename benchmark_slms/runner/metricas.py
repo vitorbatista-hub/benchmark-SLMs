@@ -9,6 +9,7 @@ import time
 import psutil
 
 from benchmark_slms.core.contracts import InferenceMetrics
+from benchmark_slms.runner.energia import converter, diferenca, diferenca_por_fonte, obter_medidor
 
 
 class MetricasInferencia:
@@ -31,6 +32,11 @@ class MetricasInferencia:
         self.TPS_por_rodada: list[float] = []
         self.ram_por_rodada: list[float] = []
         self.ttft_por_rodada: list[float] = []
+        self.medidor = obter_medidor()
+        self._e_inicio: dict | None = None
+        self._e_primeiro_token: dict | None = None
+        self._e_fim: dict | None = None
+        self.energia_por_rodada: list[dict] = []
 
     def _monitorar_ram(self):
         while self._monitorando:
@@ -56,33 +62,47 @@ class MetricasInferencia:
         self.tokens_entrada = tokens_entrada
         self.tempo_inicio = time.perf_counter()
         self.tempo_primeiro_token = None
+        self._abrir_energia()
         self._iniciar_monitor()
+
+    def _abrir_energia(self):
+        self._e_inicio = self.medidor.ler() if self.medidor.disponivel else None
+        self._e_primeiro_token = self._e_fim = None
 
     def marcar_inicio_resposta(self):
         """Reinicia cronômetro de resposta (exclui tempo de load)."""
         self.tempo_inicio = time.perf_counter()
         self.tempo_primeiro_token = None
+        self._abrir_energia()
 
     def marcar_primeiro_token(self):
         """Marca TTFT (prefill concluído, decode iniciado)."""
         if self.tempo_inicio is not None and self.tempo_primeiro_token is None:
             self.tempo_primeiro_token = time.perf_counter()
+            if self._e_inicio is not None:
+                self._e_primeiro_token = self.medidor.ler()
 
     def finalizar(self, tokens_saida: int = 0):
         self.tempo_fim = time.perf_counter()
+        self._fechar_energia()
         self.tokens_saida = tokens_saida
         self._parar_monitor()
 
     def iniciar_rodada(self):
         self.tempo_inicio = time.perf_counter()
         self.tempo_primeiro_token = None
+        self._abrir_energia()
         self._iniciar_monitor()
 
     def finalizar_rodada(self, tokens_saida: int):
         self.tempo_fim = time.perf_counter()
+        self._fechar_energia()
         self.tokens_saida = tokens_saida
         self._parar_monitor()
         self.ram_por_rodada.append(self.ram_pico_mb)
+        e = self.energia
+        if e:
+            self.energia_por_rodada.append(e)
         tempo_resposta = self.tempo_resposta_modelo
         self.TPS_por_rodada.append(tokens_saida / tempo_resposta if tempo_resposta > 0 else 0)
         self.tempo_total_por_rodada.append(tempo_resposta)
@@ -90,6 +110,40 @@ class MetricasInferencia:
             self.ttft_por_rodada.append(self.tempo_primeiro_token - self.tempo_inicio)
         else:
             self.ttft_por_rodada.append(0.0)
+
+    def _fechar_energia(self):
+        if self._e_inicio is not None:
+            self._e_fim = self.medidor.ler()
+
+    @property
+    def energia(self) -> dict:
+        """Energia da resposta (J, Wh, CO2, água) com prefill/decode separados; {} se não medida."""
+        if self._e_inicio is None or self._e_fim is None:
+            return {}
+        total = diferenca(self._e_inicio, self._e_fim)
+        por_fonte = diferenca_por_fonte(self._e_inicio, self._e_fim)
+        # sem token marcado, prefill/decode não são separáveis
+        if self._e_primeiro_token is not None:
+            prefill = diferenca(self._e_inicio, self._e_primeiro_token)
+            decode = diferenca(self._e_primeiro_token, self._e_fim)
+        else:
+            prefill = decode = None
+        tempo = self.tempo_resposta_modelo
+        w_ocioso = self.medidor.potencia_ociosa_w
+        out = {
+            "energia_total_j": total,
+            "energia_cpu_j": por_fonte["cpu"],
+            "energia_gpu_j": por_fonte["gpu"],
+            "energia_prefill_j": prefill,
+            "energia_decode_j": decode,
+            "energia_liquida_j": max(total - w_ocioso * tempo, 0.0) if w_ocioso is not None else None,
+            "potencia_media_w": total / tempo if tempo > 0 else None,
+            "j_por_token_saida": (decode if decode is not None else total) / self.tokens_saida
+            if self.tokens_saida > 0 else None,
+        }
+        conv = converter(total)
+        out["co2_g"], out["agua_l"] = conv["co2_g"], conv["agua_l"]
+        return out
 
     def tempo_load_modelo_inicial(self):
         self.tempo_load_inicial = time.perf_counter()
@@ -135,6 +189,24 @@ class MetricasInferencia:
 
 
     @property
+    def resumo_energia(self) -> dict:
+        """Resumo contínuo (mediana/IQR/p95…) de cada grandeza de energia nas rodadas medidas."""
+        from benchmark_slms.report.stats import resumo_continuo
+
+        if not self.energia_por_rodada:
+            return {}
+        chaves = ("energia_total_j", "energia_prefill_j", "energia_decode_j", "energia_liquida_j",
+                  "potencia_media_w", "j_por_token_saida", "co2_g", "agua_l")
+        out: dict = {"n": len(self.energia_por_rodada), "fontes": self.medidor.fontes,
+                     "potencia_ociosa_w": self.medidor.potencia_ociosa_w}
+        for k in chaves:
+            vals = [r[k] for r in self.energia_por_rodada if r.get(k) is not None]
+            if vals:
+                out[k] = resumo_continuo(vals)
+        out["energia_total_j_por_rodada"] = [r["energia_total_j"] for r in self.energia_por_rodada]
+        return out
+
+    @property
     def media_rodadas(self) -> dict:
         from benchmark_slms.report.stats import resumo_continuo
 
@@ -174,6 +246,7 @@ class MetricasInferencia:
             "ttft_por_rodada": list(self.ttft_por_rodada),
             "tempo_por_rodada": list(self.tempo_total_por_rodada),
             "ram_por_rodada": list(self.ram_por_rodada),
+            **({"energia": self.resumo_energia} if self.energia_por_rodada else {}),
         }
 
 
@@ -192,6 +265,7 @@ class MetricasInferencia:
             ram_inicio_mb=self.ram_inicio_mb,
             ram_pico_mb=self.ram_pico_mb,
             ram_usada_mb=self.ram_usada_mb,
+            **self.energia,
         )
 
     def relatorio(self) -> str:

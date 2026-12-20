@@ -100,6 +100,52 @@ def _lista(execs: list[dict], chave_resumo: str, chave_lista: str) -> list[float
     return vals
 
 
+_CAMPOS_ENERGIA = (
+    "energia_total_j", "energia_prefill_j", "energia_decode_j", "energia_liquida_j",
+    "potencia_media_w", "j_por_token_saida", "co2_g", "agua_l",
+)
+
+
+def _energia(execs: list[dict], utilizavel: dict[str, Any]) -> dict[str, Any] | None:
+    """Sustentabilidade de (modelo × perfil): resumo por chamada + custo por questão utilizável.
+
+    Usa as chamadas do cenario_b de todas as seeds. Sem medição (RAPL/GPU indisponíveis) → None.
+    """
+    por_campo: dict[str, list[float]] = {k: [] for k in _CAMPOS_ENERGIA}
+    fontes: set[str] = set()
+    fatores: dict | None = None
+    for r in execs:
+        en = (r.get("ambiente") or {}).get("energia") or {}
+        fontes.update(en.get("fontes") or [])
+        fatores = fatores or en.get("fatores_conversao")
+        task = (r.get("tasks") or {}).get("cenario_b") or {}
+        for p in task.get("predictions") or []:
+            m = p.get("metrics") or {}
+            if m.get("codigo_falha", "ok") in {"oom", "timeout", "crash_motor"}:
+                continue
+            for k in _CAMPOS_ENERGIA:
+                if m.get(k) is not None:
+                    por_campo[k].append(float(m[k]))
+    totais = por_campo["energia_total_j"]
+    if not totais:
+        return None
+    resumo = {k: resumo_continuo(v) for k, v in por_campo.items() if v}
+    wh_total = sum(totais) / 3600.0
+    n_util = utilizavel.get("numerador") or 0
+    return {
+        "n_chamadas": len(totais),
+        "fontes": sorted(fontes),
+        "fatores_conversao": fatores,
+        "por_chamada": resumo,
+        "energia_total_wh": wh_total,
+        "co2_total_g": sum(por_campo["co2_g"]),
+        "agua_total_l": sum(por_campo["agua_l"]),
+        # custo atrelado à qualidade: eficiência nunca sem o que foi trocado por ela
+        "wh_por_questao_utilizavel": wh_total / n_util if n_util else None,
+        "utilizaveis_por_wh": n_util / wh_total if wh_total > 0 else None,
+    }
+
+
 def _estaveis(execs: list[dict]) -> dict[str, Any]:
     if len(execs) < 2:
         out = wilson_ic95(0, 0)
@@ -244,6 +290,7 @@ def _linha_quadro(modelo: str, perfil: str | None, execs: list[dict]) -> dict[st
         "tps": {**tps, "ic95_mediana": bootstrap_ic_mediana(tps_vals)},
         "ttft": {**ttft, "ic95_mediana": bootstrap_ic_mediana(ttft_vals)},
         "ram_pico": ram,
+        "energia": _energia(execs, utilizavel),
         "contagem_falhas": dict(falhas),
         "utilizaveis_fmt": utilizavel.get("formato"),
         "json_fmt": json_prop.get("formato"),
@@ -334,6 +381,7 @@ def salvar_quadro_principal(
                 "tps": row["tps"],
                 "ttft": row["ttft"],
                 "ram_pico": row["ram_pico"],
+                "energia": row.get("energia"),
                 "contagem_falhas": row["contagem_falhas"],
             },
             "formatos": {
@@ -388,3 +436,14 @@ def imprimir_quadro_principal(resultados_dir: str | Path = "resultados") -> None
             f"TTFT mediana/p95: {row['ttft_mediana']} / {row['ttft_p95']} | "
             f"RAM pico: {row['ram_pico_mb']}"
         )
+        en = row.get("energia")
+        if en:
+            c = en["por_chamada"]
+            j_tok = (c.get("j_por_token_saida") or {}).get("mediana")
+            wh_q = en.get("wh_por_questao_utilizavel")
+            print(
+                f"  Energia/chamada (mediana): {c['energia_total_j']['mediana'] / 3600:.3f} Wh"
+                f" | J/token: {'N/A' if j_tok is None else f'{j_tok:.3f}'}"
+                f" | Wh/questão utilizável: {'N/A' if wh_q is None else f'{wh_q:.3f}'}"
+                f" | CO2: {en['co2_total_g']:.2f} g | água: {en['agua_total_l']:.3f} L"
+            )

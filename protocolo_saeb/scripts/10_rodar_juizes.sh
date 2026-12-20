@@ -5,6 +5,7 @@
 #   ./10_rodar_juizes.sh                   # todos os juízes do config
 #   ./10_rodar_juizes.sh s5-nano gaia-4b   # só esses rótulos
 # Para manter os modelos baixados: MANTER=1 ./10_rodar_juizes.sh
+# Rodadas de medição de tempo e tokens (grava em multijuiz_rodadas.jsonl): RODADAS=5 ./10_rodar_juizes.sh
 set -uo pipefail
 cd "$(dirname "$0")"
 PY=../.venv/bin/python
@@ -33,7 +34,14 @@ for linha in "${JUIZES[@]}"; do
       ollama pull "$modelo" || { echo "!!! não consegui baixar $modelo, pulando"; continue; }
     fi
   fi
-  $PY 10_deepeval_multijuiz.py --juiz-modelo "$modelo" --rotulo "$rotulo" --grupo "$grupo" ${par:+--par "$par"}
+  if [ -n "${RODADAS:-}" ]; then
+    for n in $(seq 1 "$RODADAS"); do
+      echo "--- rodada $n/$RODADAS"
+      $PY 10_deepeval_multijuiz.py --juiz-modelo "$modelo" --rotulo "$rotulo" --grupo "$grupo" ${par:+--par "$par"} --rodada "$n"
+    done
+  else
+    $PY 10_deepeval_multijuiz.py --juiz-modelo "$modelo" --rotulo "$rotulo" --grupo "$grupo" ${par:+--par "$par"}
+  fi
   [ "${MANTER:-0}" = "1" ] || ollama rm "$modelo"
 done
 echo "=== $(date '+%F %T') fim"

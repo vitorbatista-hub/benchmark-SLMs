@@ -1,0 +1,884 @@
+{
+  "gemma3-4b": {
+    "andamento": null,
+    "meta_rodadas": 5,
+    "rodadas_completas": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rodadas_incompletas": [],
+    "por_rodada": [
+      {
+        "rodada": 1,
+        "segundos": 3466.3,
+        "tokens_entrada": 291848,
+        "tokens_saida": 45948,
+        "aprovacao_pct": 70.21,
+        "ac1": 0.719,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 2,
+        "segundos": 3279.9,
+        "tokens_entrada": 291848,
+        "tokens_saida": 46250,
+        "aprovacao_pct": 69.38,
+        "ac1": 0.717,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 3,
+        "segundos": 3319.7,
+        "tokens_entrada": 291848,
+        "tokens_saida": 46034,
+        "aprovacao_pct": 68.33,
+        "ac1": 0.69,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 4,
+        "segundos": 3364.9,
+        "tokens_entrada": 291848,
+        "tokens_saida": 46034,
+        "aprovacao_pct": 68.33,
+        "ac1": 0.69,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 5,
+        "segundos": 3346.3,
+        "tokens_entrada": 291848,
+        "tokens_saida": 46034,
+        "aprovacao_pct": 68.33,
+        "ac1": 0.69,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      }
+    ],
+    "segundos": {
+      "media": 3355.42,
+      "dp": 69.73,
+      "n_rodadas": 5
+    },
+    "tokens_entrada": {
+      "media": 291848,
+      "dp": 0.0,
+      "n_rodadas": 5
+    },
+    "tokens_saida": {
+      "media": 46060,
+      "dp": 112.55,
+      "n_rodadas": 5
+    },
+    "saida_valida": 1.0,
+    "consistencia_notas_entre_rodadas": 0.796,
+    "ac1_com_referencia": 0.701,
+    "ac1": {
+      "media": 0.7,
+      "dp": 0.02,
+      "n_rodadas": 5
+    },
+    "aprovacao_pct": {
+      "media": 68.92,
+      "dp": 0.85,
+      "n_rodadas": 5
+    },
+    "sondas_passou": "3/4"
+  },
+  "gaia-4b": {
+    "andamento": null,
+    "meta_rodadas": 5,
+    "rodadas_completas": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rodadas_incompletas": [],
+    "por_rodada": [
+      {
+        "rodada": 1,
+        "segundos": 2965.3,
+        "tokens_entrada": 291368,
+        "tokens_saida": 41624,
+        "aprovacao_pct": 80.83,
+        "ac1": 0.714,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 2,
+        "segundos": 2782.9,
+        "tokens_entrada": 291368,
+        "tokens_saida": 40830,
+        "aprovacao_pct": 80.83,
+        "ac1": 0.707,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 3,
+        "segundos": 2872.3,
+        "tokens_entrada": 291368,
+        "tokens_saida": 40975,
+        "aprovacao_pct": 78.96,
+        "ac1": 0.687,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 4,
+        "segundos": 2790.5,
+        "tokens_entrada": 291368,
+        "tokens_saida": 40975,
+        "aprovacao_pct": 78.96,
+        "ac1": 0.687,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 5,
+        "segundos": 2824.8,
+        "tokens_entrada": 291368,
+        "tokens_saida": 40975,
+        "aprovacao_pct": 78.96,
+        "ac1": 0.687,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      }
+    ],
+    "segundos": {
+      "media": 2847.16,
+      "dp": 74.88,
+      "n_rodadas": 5
+    },
+    "tokens_entrada": {
+      "media": 291368,
+      "dp": 0.0,
+      "n_rodadas": 5
+    },
+    "tokens_saida": {
+      "media": 41075.8,
+      "dp": 312.82,
+      "n_rodadas": 5
+    },
+    "saida_valida": 1.0,
+    "consistencia_notas_entre_rodadas": 0.856,
+    "ac1_com_referencia": 0.696,
+    "ac1": {
+      "media": 0.7,
+      "dp": 0.01,
+      "n_rodadas": 5
+    },
+    "aprovacao_pct": {
+      "media": 79.71,
+      "dp": 1.03,
+      "n_rodadas": 5
+    },
+    "sondas_passou": "2/4"
+  },
+  "qwen3.5-4b": {
+    "andamento": null,
+    "meta_rodadas": 5,
+    "rodadas_completas": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rodadas_incompletas": [],
+    "por_rodada": [
+      {
+        "rodada": 1,
+        "segundos": 4969.2,
+        "tokens_entrada": 295292,
+        "tokens_saida": 62745,
+        "aprovacao_pct": 63.96,
+        "ac1": 0.698,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 2,
+        "segundos": 4744.7,
+        "tokens_entrada": 295292,
+        "tokens_saida": 61587,
+        "aprovacao_pct": 63.96,
+        "ac1": 0.684,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 3,
+        "segundos": 4326.9,
+        "tokens_entrada": 295292,
+        "tokens_saida": 64442,
+        "aprovacao_pct": 64.17,
+        "ac1": 0.688,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 4,
+        "segundos": 4316.8,
+        "tokens_entrada": 295292,
+        "tokens_saida": 63560,
+        "aprovacao_pct": 64.17,
+        "ac1": 0.688,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 5,
+        "segundos": 4412.4,
+        "tokens_entrada": 295292,
+        "tokens_saida": 66329,
+        "aprovacao_pct": 64.17,
+        "ac1": 0.695,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      }
+    ],
+    "segundos": {
+      "media": 4554.0,
+      "dp": 290.11,
+      "n_rodadas": 5
+    },
+    "tokens_entrada": {
+      "media": 295292,
+      "dp": 0.0,
+      "n_rodadas": 5
+    },
+    "tokens_saida": {
+      "media": 63732.6,
+      "dp": 1792.57,
+      "n_rodadas": 5
+    },
+    "saida_valida": 1.0,
+    "consistencia_notas_entre_rodadas": 0.821,
+    "ac1_com_referencia": 0.691,
+    "ac1": {
+      "media": 0.69,
+      "dp": 0.01,
+      "n_rodadas": 5
+    },
+    "aprovacao_pct": {
+      "media": 64.08,
+      "dp": 0.11,
+      "n_rodadas": 5
+    },
+    "sondas_passou": "3/4"
+  },
+  "s5-nano": {
+    "andamento": null,
+    "meta_rodadas": 5,
+    "rodadas_completas": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rodadas_incompletas": [],
+    "por_rodada": [
+      {
+        "rodada": 1,
+        "segundos": 4564.9,
+        "tokens_entrada": 295292,
+        "tokens_saida": 57571,
+        "aprovacao_pct": 73.96,
+        "ac1": 0.833,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 2,
+        "segundos": 4053.1,
+        "tokens_entrada": 295292,
+        "tokens_saida": 58081,
+        "aprovacao_pct": 73.54,
+        "ac1": 0.826,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 3,
+        "segundos": 4201.9,
+        "tokens_entrada": 295292,
+        "tokens_saida": 57571,
+        "aprovacao_pct": 73.96,
+        "ac1": 0.833,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 4,
+        "segundos": 3933.6,
+        "tokens_entrada": 295292,
+        "tokens_saida": 58081,
+        "aprovacao_pct": 73.54,
+        "ac1": 0.826,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 5,
+        "segundos": 3929.4,
+        "tokens_entrada": 295292,
+        "tokens_saida": 58081,
+        "aprovacao_pct": 73.54,
+        "ac1": 0.826,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      }
+    ],
+    "segundos": {
+      "media": 4136.58,
+      "dp": 264.02,
+      "n_rodadas": 5
+    },
+    "tokens_entrada": {
+      "media": 295292,
+      "dp": 0.0,
+      "n_rodadas": 5
+    },
+    "tokens_saida": {
+      "media": 57877,
+      "dp": 279.34,
+      "n_rodadas": 5
+    },
+    "saida_valida": 1.0,
+    "consistencia_notas_entre_rodadas": 0.921,
+    "ac1_com_referencia": 0.829,
+    "ac1": {
+      "media": 0.83,
+      "dp": 0.0,
+      "n_rodadas": 5
+    },
+    "aprovacao_pct": {
+      "media": 73.71,
+      "dp": 0.23,
+      "n_rodadas": 5
+    },
+    "sondas_passou": "2/4"
+  },
+  "qwen3-4b": {
+    "andamento": null,
+    "meta_rodadas": 5,
+    "rodadas_completas": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rodadas_incompletas": [],
+    "por_rodada": [
+      {
+        "rodada": 1,
+        "segundos": 3828.4,
+        "tokens_entrada": 303342,
+        "tokens_saida": 59650,
+        "aprovacao_pct": 68.75,
+        "ac1": 0.767,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 2,
+        "segundos": 3178.3,
+        "tokens_entrada": 303342,
+        "tokens_saida": 54175,
+        "aprovacao_pct": 69.38,
+        "ac1": 0.765,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 3,
+        "segundos": 3221.7,
+        "tokens_entrada": 303342,
+        "tokens_saida": 54822,
+        "aprovacao_pct": 69.38,
+        "ac1": 0.765,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 4,
+        "segundos": 3198.5,
+        "tokens_entrada": 303342,
+        "tokens_saida": 54175,
+        "aprovacao_pct": 69.38,
+        "ac1": 0.765,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 5,
+        "segundos": 3203.0,
+        "tokens_entrada": 303342,
+        "tokens_saida": 54822,
+        "aprovacao_pct": 69.38,
+        "ac1": 0.765,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      }
+    ],
+    "segundos": {
+      "media": 3325.98,
+      "dp": 281.28,
+      "n_rodadas": 5
+    },
+    "tokens_entrada": {
+      "media": 303342,
+      "dp": 0.0,
+      "n_rodadas": 5
+    },
+    "tokens_saida": {
+      "media": 55528.8,
+      "dp": 2326.42,
+      "n_rodadas": 5
+    },
+    "saida_valida": 1.0,
+    "consistencia_notas_entre_rodadas": 0.954,
+    "ac1_com_referencia": 0.765,
+    "ac1": {
+      "media": 0.77,
+      "dp": 0.0,
+      "n_rodadas": 5
+    },
+    "aprovacao_pct": {
+      "media": 69.25,
+      "dp": 0.28,
+      "n_rodadas": 5
+    },
+    "sondas_passou": "2/4"
+  },
+  "tucano2-3.7b": {
+    "andamento": null,
+    "meta_rodadas": 5,
+    "rodadas_completas": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rodadas_incompletas": [],
+    "por_rodada": [
+      {
+        "rodada": 1,
+        "segundos": 1684.1,
+        "tokens_entrada": 264638,
+        "tokens_saida": 34823,
+        "aprovacao_pct": 66.67,
+        "ac1": 0.644,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 2,
+        "segundos": 1691.7,
+        "tokens_entrada": 264638,
+        "tokens_saida": 34872,
+        "aprovacao_pct": 66.25,
+        "ac1": 0.636,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 3,
+        "segundos": 1686.6,
+        "tokens_entrada": 264638,
+        "tokens_saida": 34872,
+        "aprovacao_pct": 66.25,
+        "ac1": 0.636,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 4,
+        "segundos": 1697.3,
+        "tokens_entrada": 264638,
+        "tokens_saida": 34872,
+        "aprovacao_pct": 66.25,
+        "ac1": 0.636,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 5,
+        "segundos": 1687.5,
+        "tokens_entrada": 264638,
+        "tokens_saida": 34872,
+        "aprovacao_pct": 66.25,
+        "ac1": 0.636,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      }
+    ],
+    "segundos": {
+      "media": 1689.44,
+      "dp": 5.18,
+      "n_rodadas": 5
+    },
+    "tokens_entrada": {
+      "media": 264638,
+      "dp": 0.0,
+      "n_rodadas": 5
+    },
+    "tokens_saida": {
+      "media": 34862.2,
+      "dp": 21.91,
+      "n_rodadas": 5
+    },
+    "saida_valida": 1.0,
+    "consistencia_notas_entre_rodadas": 0.952,
+    "ac1_com_referencia": 0.638,
+    "ac1": {
+      "media": 0.64,
+      "dp": 0.0,
+      "n_rodadas": 5
+    },
+    "aprovacao_pct": {
+      "media": 66.33,
+      "dp": 0.19,
+      "n_rodadas": 5
+    },
+    "sondas_passou": "2/4"
+  },
+  "nemotron3-nano-4b": {
+    "andamento": null,
+    "meta_rodadas": 5,
+    "rodadas_completas": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rodadas_incompletas": [],
+    "por_rodada": [
+      {
+        "rodada": 1,
+        "segundos": 2795.3,
+        "tokens_entrada": 316930,
+        "tokens_saida": 38973,
+        "aprovacao_pct": 65.83,
+        "ac1": 0.663,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 2,
+        "segundos": 2572.4,
+        "tokens_entrada": 316182,
+        "tokens_saida": 38989,
+        "aprovacao_pct": 66.39,
+        "ac1": 0.65,
+        "pares": 479,
+        "falhas": 1,
+        "incompleta": false
+      },
+      {
+        "rodada": 3,
+        "segundos": 2560.1,
+        "tokens_entrada": 316930,
+        "tokens_saida": 38753,
+        "aprovacao_pct": 65.62,
+        "ac1": 0.652,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 4,
+        "segundos": 2561.0,
+        "tokens_entrada": 316930,
+        "tokens_saida": 38753,
+        "aprovacao_pct": 65.62,
+        "ac1": 0.652,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 5,
+        "segundos": 2576.7,
+        "tokens_entrada": 316930,
+        "tokens_saida": 38753,
+        "aprovacao_pct": 65.62,
+        "ac1": 0.652,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      }
+    ],
+    "segundos": {
+      "media": 2613.1,
+      "dp": 102.1,
+      "n_rodadas": 5
+    },
+    "tokens_entrada": {
+      "media": 316780.4,
+      "dp": 334.52,
+      "n_rodadas": 5
+    },
+    "tokens_saida": {
+      "media": 38844.2,
+      "dp": 125.01,
+      "n_rodadas": 5
+    },
+    "saida_valida": 1.0,
+    "consistencia_notas_entre_rodadas": 0.908,
+    "ac1_com_referencia": 0.654,
+    "ac1": {
+      "media": 0.65,
+      "dp": 0.01,
+      "n_rodadas": 5
+    },
+    "aprovacao_pct": {
+      "media": 65.82,
+      "dp": 0.33,
+      "n_rodadas": 5
+    },
+    "sondas_passou": "2/4"
+  },
+  "compassverifier-3b": {
+    "andamento": null,
+    "meta_rodadas": 5,
+    "rodadas_completas": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rodadas_incompletas": [],
+    "por_rodada": [
+      {
+        "rodada": 1,
+        "segundos": 1580.4,
+        "tokens_entrada": 300631,
+        "tokens_saida": 44618,
+        "aprovacao_pct": 65.83,
+        "ac1": 0.608,
+        "pares": 477,
+        "falhas": 3,
+        "incompleta": false
+      },
+      {
+        "rodada": 2,
+        "segundos": 1565.5,
+        "tokens_entrada": 301871,
+        "tokens_saida": 45049,
+        "aprovacao_pct": 65.34,
+        "ac1": 0.601,
+        "pares": 479,
+        "falhas": 1,
+        "incompleta": false
+      },
+      {
+        "rodada": 3,
+        "segundos": 1562.8,
+        "tokens_entrada": 301871,
+        "tokens_saida": 45049,
+        "aprovacao_pct": 65.34,
+        "ac1": 0.601,
+        "pares": 479,
+        "falhas": 1,
+        "incompleta": false
+      },
+      {
+        "rodada": 4,
+        "segundos": 1593.3,
+        "tokens_entrada": 301871,
+        "tokens_saida": 45049,
+        "aprovacao_pct": 65.34,
+        "ac1": 0.601,
+        "pares": 479,
+        "falhas": 1,
+        "incompleta": false
+      },
+      {
+        "rodada": 5,
+        "segundos": 1560.1,
+        "tokens_entrada": 300584,
+        "tokens_saida": 44483,
+        "aprovacao_pct": 65.62,
+        "ac1": 0.604,
+        "pares": 477,
+        "falhas": 3,
+        "incompleta": false
+      }
+    ],
+    "segundos": {
+      "media": 1572.42,
+      "dp": 14.07,
+      "n_rodadas": 5
+    },
+    "tokens_entrada": {
+      "media": 301365.6,
+      "dp": 692.25,
+      "n_rodadas": 5
+    },
+    "tokens_saida": {
+      "media": 44849.6,
+      "dp": 277.18,
+      "n_rodadas": 5
+    },
+    "saida_valida": 0.996,
+    "consistencia_notas_entre_rodadas": 0.96,
+    "ac1_com_referencia": 0.603,
+    "ac1": {
+      "media": 0.6,
+      "dp": 0.0,
+      "n_rodadas": 5
+    },
+    "aprovacao_pct": {
+      "media": 65.5,
+      "dp": 0.22,
+      "n_rodadas": 5
+    },
+    "sondas_passou": "3/4"
+  },
+  "amadeus-7b": {
+    "andamento": null,
+    "meta_rodadas": 5,
+    "rodadas_completas": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "rodadas_incompletas": [],
+    "por_rodada": [
+      {
+        "rodada": 1,
+        "segundos": 5180.8,
+        "tokens_entrada": 302382,
+        "tokens_saida": 44372,
+        "aprovacao_pct": 55.62,
+        "ac1": 0.387,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 2,
+        "segundos": 5192.5,
+        "tokens_entrada": 302382,
+        "tokens_saida": 44691,
+        "aprovacao_pct": 56.25,
+        "ac1": 0.385,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 3,
+        "segundos": 5201.8,
+        "tokens_entrada": 302382,
+        "tokens_saida": 44691,
+        "aprovacao_pct": 56.25,
+        "ac1": 0.385,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 4,
+        "segundos": 5182.5,
+        "tokens_entrada": 302382,
+        "tokens_saida": 44691,
+        "aprovacao_pct": 56.25,
+        "ac1": 0.385,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      },
+      {
+        "rodada": 5,
+        "segundos": 5211.9,
+        "tokens_entrada": 302382,
+        "tokens_saida": 44691,
+        "aprovacao_pct": 56.25,
+        "ac1": 0.385,
+        "pares": 480,
+        "falhas": 0,
+        "incompleta": false
+      }
+    ],
+    "segundos": {
+      "media": 5193.9,
+      "dp": 13.13,
+      "n_rodadas": 5
+    },
+    "tokens_entrada": {
+      "media": 302382,
+      "dp": 0.0,
+      "n_rodadas": 5
+    },
+    "tokens_saida": {
+      "media": 44627.2,
+      "dp": 142.66,
+      "n_rodadas": 5
+    },
+    "saida_valida": 1.0,
+    "consistencia_notas_entre_rodadas": 0.923,
+    "ac1_com_referencia": 0.385,
+    "ac1": {
+      "media": 0.39,
+      "dp": 0.0,
+      "n_rodadas": 5
+    },
+    "aprovacao_pct": {
+      "media": 56.12,
+      "dp": 0.28,
+      "n_rodadas": 5
+    },
+    "sondas_passou": "3/4"
+  }
+}

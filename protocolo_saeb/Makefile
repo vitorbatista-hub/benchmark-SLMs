@@ -19,7 +19,7 @@ MODELO_INFO ?= Qwen3-4B-Q4_K_M + lora_4b_v7b_s44 (sha256 no model card)
 JUIZES ?=          # rótulos de config/juizes_multijuiz.json; vazio = todos
 LLAMA_CPP ?= $(HOME)/llama.cpp
 
-.PHONY: setup baixar-qwen verificar test servidor-gerador gerar estrutura aritmetica contaminacao derivar juiz-iniciar juiz-testar geval congelar amostra analisar taxonomia selecionar-80 tucano2-gguf multijuiz analisar-multijuiz painel painel-estatico publicar-painel
+.PHONY: setup baixar-qwen verificar test servidor-gerador gerar estrutura aritmetica contaminacao derivar juiz-iniciar juiz-testar geval congelar amostra analisar taxonomia selecionar-80 tucano2-gguf multijuiz analisar-multijuiz painel rodadas painel-estatico publicar-painel
 
 setup:            ## cria .venv e instala dependências
 	./setup.sh
@@ -88,6 +88,9 @@ analisar-multijuiz: ## relatório em resultados/multijuiz.{md,json} e tabelas de
 
 painel:           ## painel web local da rodada multijuiz em http://127.0.0.1:8765 (só leitura, nada sai da máquina)
 	cd scripts && ../$(PY) 12_painel.py
+
+rodadas:          ## agrega as rodadas de medição (tempo, tokens, consistência) em resultados/rodadas.{json,md}
+	cd scripts && ../$(PY) 13_agregar_rodadas.py
 
 painel-estatico:  ## instantâneo estático do painel em painel_publico/ (index.html + dados.json, com questões e justificativas)
 	cd scripts && ../$(PY) 12b_exportar_painel.py

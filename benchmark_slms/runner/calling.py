@@ -16,6 +16,7 @@ from benchmark_slms.core.registry import get_task, list_tasks
 from benchmark_slms.evaluation.veredito import veredito
 from benchmark_slms.runner.backends import criar_backend
 from benchmark_slms.runner.ambiente import coletar_ambiente
+from benchmark_slms.runner.energia import fatores_conversao, obter_medidor
 from benchmark_slms.runner.metricas import MetricasInferencia
 
 # Import registra tasks
@@ -128,6 +129,15 @@ def executar_modelo(
     if logger:
         logger.log("calling", "modelo_inicio", modelo=modelo)
 
+    # Energia: GPU só entra se o modelo roda nela (senão soma só o ruído ocioso da placa);
+    # potência ociosa medida antes da carga serve de linha de base (energia líquida).
+    medidor = obter_medidor()
+    medidor.configurar(config.n_gpu_layers != 0)
+    ocioso_w = medidor.calibrar_ocioso(5.0)
+    if logger:
+        logger.log("calling", "energia_fontes", modelo=modelo,
+                   extra={"fontes": medidor.fontes, "potencia_ociosa_w": ocioso_w})
+
     metricas_load = MetricasInferencia()
     backend_kwargs = {
         "n_ctx": config.n_ctx,
@@ -154,7 +164,14 @@ def executar_modelo(
             quantizacao=config.quantizacao,
             seed=config.seed,
         ),
-        ambiente=coletar_ambiente(),
+        ambiente={
+            **coletar_ambiente(),
+            "energia": {
+                "fontes": medidor.fontes,
+                "potencia_ociosa_w": ocioso_w,
+                "fatores_conversao": fatores_conversao(),
+            },
+        },
     )
 
     tps_por_rodada: list[float] = []

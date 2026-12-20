@@ -50,6 +50,7 @@ SAIDA = DADOS / "avaliacao_auto" / "multijuiz.jsonl"
 SAIDA_SANIDADE = DADOS / "avaliacao_auto" / "multijuiz_sanidade.jsonl"
 SAIDA_API = DADOS / "avaliacao_auto" / "multijuiz_api.jsonl"
 SAIDA_API_SANIDADE = DADOS / "avaliacao_auto" / "multijuiz_api_sanidade.jsonl"
+SAIDA_RODADAS = DADOS / "avaliacao_auto" / "multijuiz_rodadas.jsonl"
 SAIDA_PROMPTS = DADOS / "avaliacao_auto" / "multijuiz_prompts.jsonl"
 SAIDA_API_PROMPTS = DADOS / "avaliacao_auto" / "multijuiz_api_prompts.jsonl"
 URL_GEMINI = "https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
@@ -101,6 +102,7 @@ class JuizOllama(Gravador, DeepEvalBaseLLM):
     def __init__(self, url, modelo):
         self.url, self.modelo = url.rstrip("/"), modelo
         info = _post(self.url + "/api/show", {"model": modelo})
+        self.tokens_entrada = self.tokens_saida = 0  # soma do Ollama (prompt_eval_count / eval_count) desde o último zerar
         self.pensa = "thinking" in info.get("capabilities", [])
         self.digest = next((m["digest"] for m in json.loads(urllib.request.urlopen(self.url + "/api/tags").read())
                             ["models"] if m["name"] == modelo or m["model"] == modelo), None)
@@ -111,6 +113,9 @@ class JuizOllama(Gravador, DeepEvalBaseLLM):
     def get_model_name(self):
         return self.modelo
 
+    def zerar_tokens(self):
+        self.tokens_entrada = self.tokens_saida = 0
+
     def generate(self, prompt, schema=None):
         corpo = {"model": self.modelo, "stream": False, "messages": [{"role": "user", "content": prompt}],
                  "options": {"temperature": 0, "seed": SEMENTE, "num_ctx": CONTEXTO}}
@@ -118,7 +123,10 @@ class JuizOllama(Gravador, DeepEvalBaseLLM):
             corpo["think"] = False
         if schema is not None:
             corpo["format"] = schema.model_json_schema()
-        texto = _post(self.url + "/api/chat", corpo)["message"]["content"]
+        resp = _post(self.url + "/api/chat", corpo)
+        self.tokens_entrada += resp.get("prompt_eval_count", 0)
+        self.tokens_saida += resp.get("eval_count", 0)
+        texto = resp["message"]["content"]
         self._anotar(prompt, texto)
         return texto if schema is None else schema.model_validate_json(texto)
 
@@ -248,9 +256,14 @@ def main():
     ap.add_argument("--url", default="http://localhost:11434")
     ap.add_argument("--so-sanidade", action="store_true")
     ap.add_argument("--pular-sanidade", action="store_true")
+    ap.add_argument("--rodada", type=int,
+                    help="número da rodada de medição (1..N): grava em multijuiz_rodadas.jsonl, sem sondas e sem "
+                         "mexer em multijuiz.jsonl; só juiz Ollama")
     ap.add_argument("--limite", type=int, help="avalia só as N primeiras questões (para cronometrar)")
     a = ap.parse_args()
 
+    if a.rodada and a.provedor != "ollama":
+        raise SystemExit("--rodada só vale para juiz Ollama (a API não devolve contagem de tokens comparável)")
     if a.provedor == "gemini":
         juiz, saida, saida_sanidade, saida_prompts = (JuizGemini(a.juiz_modelo, a.intervalo), SAIDA_API,
                                                       SAIDA_API_SANIDADE, SAIDA_API_PROMPTS)
@@ -258,13 +271,16 @@ def main():
         juiz, saida, saida_sanidade, saida_prompts = (JuizOllama(a.url, a.juiz_modelo), SAIDA, SAIDA_SANIDADE,
                                                       SAIDA_PROMPTS)
     metricas = {c["id"]: montar_metrica(c, juiz) for c in CRITERIOS}
+    if a.rodada:
+        saida, saida_prompts, a.pular_sanidade = SAIDA_RODADAS, None, True
     ja_testado = any(r["rotulo"] == a.rotulo for r in ler_jsonl(saida_sanidade))
     if not a.pular_sanidade and not ja_testado:
         sanidade(a, juiz, metricas, saida_sanidade, saida_prompts)
     if a.so_sanidade:
         return
 
-    feitos = {(r["item_id"], r["criterio"]) for r in ler_jsonl(saida) if r["rotulo"] == a.rotulo}
+    feitos = {(r["item_id"], r["criterio"]) for r in ler_jsonl(saida)
+              if r["rotulo"] == a.rotulo and r.get("rodada") == a.rodada}
     questoes = ler_jsonl(QUESTOES_80)[:a.limite]
     for r in questoes:
         caso = LLMTestCase(input=entrada_item(r), actual_output=texto_item(r["questao"]))
@@ -272,17 +288,24 @@ def main():
             if (r["item_id"], cid) in feitos:
                 continue
             t0 = time.time()
+            juiz.zerar_tokens() if hasattr(juiz, "zerar_tokens") else None
             try:
                 metrica.measure(caso)
             except Exception as erro:
                 print(f"FALHA {r['item_id']} {cid}: {type(erro).__name__}: {erro}", flush=True)
                 continue
             finally:
-                gravar_chamadas(saida_prompts, a, juiz, cid, item_id=r["item_id"])
+                if saida_prompts:
+                    gravar_chamadas(saida_prompts, a, juiz, cid, item_id=r["item_id"])
+                else:
+                    juiz.descarregar()
             score10 = round(metrica.score * 10, 2)
             anexar_jsonl(saida, {**identificacao(a, juiz), "item_id": r["item_id"], "criterio": cid,
                                  "score_0a10": score10, "nota_1a5": nota_1a5(score10),
-                                 "justificativa": metrica.reason, "segundos": round(time.time() - t0, 1)})
+                                 "justificativa": metrica.reason, "segundos": round(time.time() - t0, 1),
+                                 **({"tokens_entrada": juiz.tokens_entrada, "tokens_saida": juiz.tokens_saida}
+                                    if a.provedor == "ollama" else {}),
+                                 **({"rodada": a.rodada} if a.rodada else {})})
         print(r["item_id"], flush=True)
 
 

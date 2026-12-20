@@ -106,10 +106,23 @@ class InferenceMetrics(BaseModel):
     crash: bool = False
     crash_motivo: str | None = None
     codigo_falha: CodigoFalha = "ok"
+    # Sustentabilidade (None = fonte de energia indisponível; nunca estimado).
+    energia_total_j: float | None = None
+    energia_cpu_j: float | None = None
+    energia_gpu_j: float | None = None
+    energia_prefill_j: float | None = None
+    energia_decode_j: float | None = None
+    energia_liquida_j: float | None = None  # total − potência ociosa × tempo
+    potencia_media_w: float | None = None
+    j_por_token_saida: float | None = None  # energia de decode / tokens gerados
+    co2_g: float | None = None
+    agua_l: float | None = None
 
     @model_serializer(mode="wrap")
     def _omitir_carregamento_nao_medido(self, handler):
         data = handler(self)
+        for k in [k for k in data if k.startswith(("energia_", "potencia_", "j_por_", "co2_", "agua_")) and data[k] is None]:
+            data.pop(k)
         carga = data.get("tempo_carregamento_s")
         # Omitir se não medido (None) ou irrelevante (0.0 em B–D)
         if carga is None or carga == 0 or carga == 0.0:

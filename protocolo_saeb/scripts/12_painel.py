@@ -9,6 +9,7 @@ Rotas: /  (painel/index.html)  e  /api/dados  (JSON montado na hora). Nenhum out
 Só biblioteca padrão.
 """
 import argparse
+import importlib.util
 import json
 import re
 import subprocess
@@ -28,6 +29,18 @@ QUESTOES_80 = DADOS / "geracoes" / "questoes_80.jsonl"
 LOG = RAIZ / "logs" / "multijuiz.log"
 CONFIG_JUIZES = RAIZ / "config" / "juizes_multijuiz.json"
 REFERENCIA = {"rotulo": "gpt-oss-20b", "juiz": "gpt-oss:20b", "grupo": "referencia", "par": None}
+
+
+def rodadas():
+    """Tempo, tokens e consistência por juiz (13_agregar_rodadas.py); None se ainda não há rodadas."""
+    try:
+        spec = importlib.util.spec_from_file_location("agregar_rodadas", Path(__file__).with_name("13_agregar_rodadas.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        r = mod.calcular()
+        return {"por_juiz": r[0], "esperado": r[1]} if r else None
+    except Exception:  # o painel nunca deve cair por causa disso
+        return None
 
 
 def juizes_planejados():
@@ -106,6 +119,7 @@ def montar():
                      for q in questoes],
         "notas": notas,
         "sondas": sondas,
+        "rodadas": rodadas(),
         "prompts": prompts,
         "tem_prompts": PROMPTS.exists(),
         "log": cauda(LOG),
