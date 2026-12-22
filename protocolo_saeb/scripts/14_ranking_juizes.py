@@ -83,7 +83,7 @@ def justificativa(r, v, notas, pos, dados):
     return "; ".join(partes) + "."
 
 
-def gerar_html(dados):
+def gerar_html(dados, excluidos=()):
     v, notas, final = pontuar(dados)
     base = final["Base"]
     pos = {n: posicoes(p) for n, p in final.items()}
@@ -106,6 +106,11 @@ def gerar_html(dados):
                 [[html.escape(r)] + [num(notas[r][c], 2) for c in CRITERIOS] for r in ordem])
     just = "".join(f"<p><b>{pos['Base'][r]}. {html.escape(r)}</b> — {html.escape(justificativa(r, v, notas, pos, dados))}</p>"
                    for r in ordem)
+    faltas = {r: (sum(x["falhas"] for x in d["por_rodada"] if x["rodada"] in d["rodadas_completas"]),
+                  sum(x["pares"] + x["falhas"] for x in d["por_rodada"] if x["rodada"] in d["rodadas_completas"]))
+              for r, d in dados.items()}
+    sem_resposta = "; ".join(f"{html.escape(r)}: {n} de {num(t)}" for r, (n, t) in faltas.items() if n) or "nenhum"
+    fora = f" Fora desta tabela, por falta de dados: {html.escape(', '.join(excluidos))}." if excluidos else ""
     return f"""<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Ranking dos juízes</title><style>
 @page {{ size: A4 landscape; margin: 14mm; }}
 body {{ font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10px; color: #222; }}
@@ -118,18 +123,18 @@ p {{ margin: 3px 0; line-height: 1.4; }} .nota {{ color: #555; }} .quebra {{ pag
 <h1>Juízes do protocolo SAEB — métricas por 5 rodadas e ranking</h1>
 <p class="nota">Cada rodada avalia as 80 questões × 6 critérios (480 pares). Valores: média ± desvio padrão (amostral) entre as 5 rodadas.
 Temperatura 0, semente fixa: o desvio dos tokens de entrada tende a zero e o tempo é o que varia. Rodadas com até 5% de pares sem
-resposta por timeout contam como completas; esses pares ficam fora de tempo e tokens (nemotron3-nano-4b: 1 par; compassverifier-3b: 9 de 2.400).
-Fonte: resultados/rodadas.json. O amadeus-7b não está aqui: não tem as 5 rodadas.</p>
+resposta por timeout contam como completas; esses pares ficam fora de tempo e tokens ({sem_resposta}).
+Fonte: resultados/rodadas.json.{fora}</p>
 <h2>1. Métricas</h2>{t1}
 <p class="nota">AC1 = concordância (Gwet, aprovado/reprovado com nota ≥ 4) com a referência gpt-oss:20b, não acerto absoluto. Notas iguais entre rodadas = % de pares com a mesma nota nas 5 rodadas.
 Saída válida = pares com resposta ÷ pares esperados. Sondas = sondas de sanidade, rodada separada.</p>
 <h2 class="quebra">2. Critérios e pesos do ranking</h2>{t2}
-<p>Cada métrica vira nota de 0 a 1 por normalização min-max entre os 8 juízes (1 = melhor; tempo e tokens de saída são invertidos); a nota final é a soma ponderada.
+<p>Cada métrica vira nota de 0 a 1 por normalização min-max entre os {len(v)} juízes (1 = melhor; tempo e tokens de saída são invertidos); a nota final é a soma ponderada.
 O cenário <b>Base</b> dá 60% à qualidade da nota (concordância, estabilidade, sondas), 30% ao custo (tempo, tokens de saída) e 10% à saída válida.
 Os outros dois cenários mostram o quanto o ranking depende dessa escolha, que é uma decisão de valor e não um resultado dos dados.</p>
 <p><b>Fora do ranking:</b> tokens de entrada (o prompt é o mesmo para todos; a diferença vem do tokenizador de cada modelo) e aprovação (mede se o juiz é brando ou rígido, não se está certo).</p>
 <h2>3. Ranking</h2>{t3}
-<p class="nota">Min-max exagera diferenças pequenas: com 8 juízes, o melhor e o pior em cada critério ficam com 1 e 0 mesmo que a distância seja curta (ex.: saída válida, 99,6% a 100%). Posições vizinhas na nota base com diferença pequena não são distinções firmes.</p>
+<p class="nota">Min-max exagera diferenças pequenas: com {len(v)} juízes, o melhor e o pior em cada critério ficam com 1 e 0 mesmo que a distância seja curta (ex.: saída válida, 99,6% a 100%). Posições vizinhas na nota base com diferença pequena não são distinções firmes.</p>
 <h2 class="quebra">4. Justificativa por juiz (cenário Base)</h2>{just}
 <h2>5. Nota por critério (0 a 1, já com tempo e tokens invertidos)</h2>{t4}
 </body></html>"""
@@ -138,13 +143,15 @@ Os outros dois cenários mostram o quanto o ranking depende dessa escolha, que �
 def main():
     saida = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "resultados" / "ranking_juizes.pdf"
     dados = json.loads(ENTRADA.read_text(encoding="utf-8"))
+    todos = list(dados)
     dados = {r: d for r, d in dados.items() if d["segundos"] and d["ac1"] and d["sondas_passou"]}
+    excluidos = [r for r in todos if r not in dados]
     chrome = shutil.which("google-chrome") or shutil.which("chromium")
     if not chrome:
         raise SystemExit("precisa de google-chrome ou chromium para gerar o PDF")
     with tempfile.TemporaryDirectory() as tmp:
         pagina = Path(tmp) / "ranking.html"
-        pagina.write_text(gerar_html(dados), encoding="utf-8")
+        pagina.write_text(gerar_html(dados, excluidos), encoding="utf-8")
         subprocess.run([chrome, "--headless", "--disable-gpu", "--no-sandbox", f"--user-data-dir={tmp}/perfil",
                         "--no-pdf-header-footer", f"--print-to-pdf={saida}", pagina.as_uri()],
                        check=True, capture_output=True)
