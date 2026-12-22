@@ -165,6 +165,13 @@ const estado = { incompletos: false, aba: "resumo", abertos: {}, item: null, cel
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pct = x => x == null ? "—" : (100 * x).toFixed(0) + "%";
 const $ = id => document.getElementById(id);
+// segundos -> "1h 02min 05s"; abaixo de 1 minuto mantém uma casa decimal (chamadas individuais e desvios pequenos)
+const hms = x => {
+  if (x == null) return "—";
+  if (x < 59.95) return x.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "s";
+  const t = Math.round(x), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, "0");
+  return h ? `${h}h ${String(m).padStart(2, "0")}min ${s}s` : `${m}min ${s}s`;
+};
 
 // ---------- dados derivados ----------
 function indices() {
@@ -255,6 +262,7 @@ function renderResumo(ix) {
   const segMedio = j => { const s = D.notas.filter(n => n.rotulo === j.rotulo && n.seg != null).slice(-60).map(n => n.seg); return s.length ? s.reduce((a, b) => a + b, 0) / s.length : null; };
   const num = (x, d = 0) => x.toLocaleString("pt-BR", { maximumFractionDigits: d });
   const mdp = (m, d = 0) => m ? `${num(m.media, d)}${m.dp == null ? "" : ` <span class="sub">± ${num(m.dp, d)}</span>`}` : "—";
+  const tempo = m => m ? `${hms(m.media)}${m.dp == null ? "" : ` <span class="sub">± ${hms(m.dp)}</span>`}` : "—";
   const ref = ix.por[D.referencia.rotulo] || {};
 
   const jr = D.juizes.find(j => j.rotulo === D.rodando);
@@ -289,7 +297,7 @@ function renderResumo(ix) {
       <td class="num">${n ? pct(ig / n) : "—"}</td>
       <td class="num">${mdp(r?.ac1, 2)}</td>
       <td class="num">${sonda}</td>
-      <td class="num">${mdp(r?.segundos)}</td>
+      <td class="num">${tempo(r?.segundos)}</td>
       <td class="num">${mdp(r?.tokens_entrada)}</td>
       <td class="num">${mdp(r?.tokens_saida)}</td>
       <td class="num">${r?.consistencia_notas_entre_rodadas == null ? "—" : pct(r.consistencia_notas_entre_rodadas)}</td></tr>${linhasRodadas(r, j.rotulo)}`;
@@ -297,13 +305,13 @@ function renderResumo(ix) {
   // uma linha por rodada completa, logo abaixo do juiz: os valores que dão a média ± dp da linha de cima
   const linhasRodadas = (r, rot) => !estado.rodadasAbertas[rot] ? "" : (r?.por_rodada || []).map(x => `<tr class="rod"><td></td><td class="sub">rodada ${x.rodada}${x.incompleta ? ` <span title="fora da média ± dp: faltam pares">(${x.pares}/${esp}, incompleta)</span>` : ""}</td>
       <td class="num">${num(x.aprovacao_pct, 1)}%</td><td class="num sub">—</td><td class="num">${x.ac1 == null ? "—" : num(x.ac1, 2)}</td><td class="num sub">—</td>
-      <td class="num">${num(x.segundos)}</td><td class="num">${num(x.tokens_entrada)}</td><td class="num">${num(x.tokens_saida)}</td><td class="num sub">—</td></tr>`).join("");
+      <td class="num">${hms(x.segundos)}</td><td class="num">${num(x.tokens_entrada)}</td><td class="num">${num(x.tokens_saida)}</td><td class="num sub">—</td></tr>`).join("");
   const g = taxa(ref);
   const linhaRef = `<tr><td><b>${esc(D.referencia.rotulo)}</b><span class="sub2">referência</span></td><td class="sub">—</td>
     <td class="num">${g.n ? pct(g.taxa) : "—"}</td>${'<td class="sub num">—</td>'.repeat(7)}</tr>`;
   const tabela = `<div class="cartao"><h2>Juízes</h2>
     ${comoLer("c-juizes", `${esp / D.criterios.length} questões × ${D.criterios.length} critérios = ${esp} avaliações por juiz. <b>Aprovação</b>: nota ≥ ${D.limiar} (escala 1–5). <b>Concord.</b>: mesma decisão aprovado/reprovado que ${esc(D.referencia.juiz)}, em bruto. <b>AC1</b>: coeficiente de Gwet contra a mesma referência. <b>Sondas</b>: erros plantados que o juiz percebeu. Em <b>Aprovação</b> (linha “rodadas”), <b>AC1</b>, <b>tempo</b> e <b>tokens</b> aparece média ± desvio padrão (amostral) entre as rodadas completas de medição, meta de 5, e as linhas “rodada N” logo abaixo de cada juiz mostram o valor de cada rodada; o desvio só existe com 2 ou mais rodadas. Tempo e tokens são o total de uma rodada de ${esp} pares. <b>Consistência</b>: pares com a mesma nota em todas as rodadas.`)}
-    <table class="tj"><thead><tr><th>Juiz</th><th>Avaliação</th><th class="num">Aprovação</th><th class="num">Concord.</th><th class="num">AC1</th><th class="num">Sondas</th><th class="num">Tempo (s)</th><th class="num">Tokens de entrada</th><th class="num">Tokens de saída</th><th class="num">Consistência</th></tr></thead>
+    <table class="tj"><thead><tr><th>Juiz</th><th>Avaliação</th><th class="num">Aprovação</th><th class="num">Concord.</th><th class="num">AC1</th><th class="num">Sondas</th><th class="num">Tempo</th><th class="num">Tokens de entrada</th><th class="num">Tokens de saída</th><th class="num">Consistência</th></tr></thead>
     <tbody>${D.juizes.map(linhaJuiz).join("")}${linhaRef}</tbody></table></div>`;
 
   $("resumo").innerHTML = `<div class="faixa">${faixa}</div>${tabela}${htmlAprovacao(ix)[0]}${renderGrupos(ix)}`;
@@ -489,7 +497,7 @@ function renderQuestoes(ix) {
     if (estado.celula && estado.celula.split("|")[1] === q.id && ix.just[estado.celula]) {
       const r = ix.just[estado.celula];
       const pr = D.prompts[estado.celula] || [];
-      just = `<div><b>${esc(r.rotulo)} · ${esc(r.criterio)}</b> — nota ${r.nota} (score ${r.score ?? "—"}/10)${r.seg != null ? `, ${r.seg} s` : ""}, versão ${esc(r.versao)}</div><div class="just">${esc(r.just)}</div>
+      just = `<div><b>${esc(r.rotulo)} · ${esc(r.criterio)}</b> — nota ${r.nota} (score ${r.score ?? "—"}/10)${r.seg != null ? `, ${hms(r.seg)}` : ""}, versão ${esc(r.versao)}</div><div class="just">${esc(r.just)}</div>
         ${pr.length ? pr.map(p => `<details><summary>Prompt e resposta bruta</summary><pre>${esc(JSON.stringify(p, null, 2))}</pre></details>`).join("") : `<p class="sub">${D.tem_prompts ? "Sem prompt registrado para esta avaliação." : "O prompt completo ainda não é registrado (multijuiz_prompts.jsonl não existe)."}</p>`}`;
     }
     det = `<div class="cartao"><h2>${esc(q.id)} <span class="sub">${esc(q.ano)} · ${esc(q.codigo)} · ${esc(q.habilidade)} · ${esc(q.dificuldade)}</span></h2>
